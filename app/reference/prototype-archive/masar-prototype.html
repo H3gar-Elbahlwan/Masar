@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مسار | NaviTech – Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8FAFC;--sf:#fff;--tx:#0F172A;--mu:#64748B;--pr:#4F46E5;--ac:#0EA5A4;--ok:#10B981;--wa:#F59E0B;--da:#EF4444;--bd:#E2E8F0;--soft:#EEF2FF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1020;--sf:#151B2E;--tx:#E2E8F0;--mu:#94A3B8;--pr:#818CF8;--ac:#2DD4BF;--ok:#34D399;--wa:#FBBF24;--da:#F87171;--bd:#26304A;--soft:#1E2547}}
+:root[data-theme="dark"]{--bg:#0B1020;--sf:#151B2E;--tx:#E2E8F0;--mu:#94A3B8;--pr:#818CF8;--ac:#2DD4BF;--ok:#34D399;--wa:#FBBF24;--da:#F87171;--bd:#26304A;--soft:#1E2547}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,sans-serif;line-height:1.7}
+button{font:inherit;cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;max-width:880px;margin:auto}
+.logo{font-weight:800;font-size:1.25rem;color:var(--pr)}
+.ic{background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:4px 12px}
+main{max-width:880px;margin:auto;padding:8px 18px 90px}
+.scr{display:none}.scr.on{display:block}
+h1{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.3;margin:.3em 0;font-weight:800}
+h2{font-size:1.35rem;margin:.4em 0}
+.mu{color:var(--mu)}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:600}
+.btn.sec{background:var(--sf);color:var(--pr);border:1px solid var(--pr)}
+.btn:disabled{opacity:.4;cursor:default}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}
+.hero{padding:30px 22px;border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--pr) 22%,transparent),color-mix(in srgb,var(--ac) 18%,transparent));backdrop-filter:blur(10px);border:1px solid var(--bd);margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.bar{height:10px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pr);border-radius:9px;transition:width .5s}
+.opt{display:block;width:100%;text-align:start;background:var(--sf);color:var(--tx);border:1.5px solid var(--bd);border-radius:14px;padding:14px;margin:9px 0}
+.opt:hover,.opt.sel{border-color:var(--pr);background:var(--soft)}
+.chip{display:inline-block;background:var(--soft);color:var(--pr);border-radius:20px;padding:2px 12px;font-size:.85rem}
+.tag{font-size:.8rem;border-radius:8px;padding:1px 9px;background:var(--bd)}
+.big{font-size:1.9rem;font-weight:800}
+.mail{font-size:.95rem;line-height:2}
+.sus{cursor:pointer;border-bottom:2px dashed transparent;border-radius:3px}
+.sus:hover{background:var(--soft)}.sus.f{background:color-mix(in srgb,var(--ok) 28%,transparent);border-color:var(--ok)}
+.sus.w{background:color-mix(in srgb,var(--da) 25%,transparent)}
+.nav{position:fixed;bottom:0;inset-inline:0;display:none;justify-content:center;gap:6px;background:var(--sf);border-top:1px solid var(--bd);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav.on{display:flex}.nav button{flex:1;max-width:160px;background:none;border:0;color:var(--mu);padding:6px;border-radius:10px}.nav button.a{color:var(--pr);background:var(--soft);font-weight:600}
+.task{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.task.lock{opacity:.45}
+select{font:inherit;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:6px 10px}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:8px 18px;border-radius:20px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:9}.toast.on{opacity:1}
+.note{font-size:.85rem;background:var(--soft);border-radius:10px;padding:8px 12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="top"><span class="logo">🧭 مسار · NaviTech</span><span class="row"><span class="chip" id="pts" style="display:none"></span><button class="ic" onclick="theme()">🌓</button></span></div>
+<div class="toast" id="toast"></div>
+<main>
+
+<section class="scr on" id="s-land">
+ <div class="hero">
+  <h1>مش لازم تكره البرمجة عشان تكون في حاسبات</h1>
+  <p class="mu">اعرف أنسب تراك لميولك، جرّبه بإيدك، وشوف المنح المتاحة في محافظتك.</p>
+  <div class="row"><button class="btn" onclick="show('s-onb')">اعرف تراكك في 5 دقايق</button><button class="btn sec" onclick="document.getElementById('prev').scrollIntoView({behavior:'smooth'})">شوف التراكات</button></div>
+ </div>
+ <h2>إزاي بتشتغل؟</h2>
+ <div class="grid"><div class="card">🎯 <b>اختبار ميول</b><br><span class="mu">مبني على نموذج RIASEC</span></div><div class="card">🧪 <b>جرّب التراك</b><br><span class="mu">مهمة عملية 35 دقيقة</span></div><div class="card">🛣️ <b>خارطة بنقاط</b><br><span class="mu">خطوة بخطوة</span></div><div class="card">📡 <b>رادار الفرص</b><br><span class="mu">حسب محافظتك</span></div></div>
+ <h2 id="prev">التراكات</h2><div class="grid" id="trackPrev"></div>
+</section>
+
+<section class="scr" id="s-onb">
+ <h2>خلّينا نتعرف عليك</h2>
+ <div class="card">
+  <p>اسمك<br><input id="nm" value="أحمد" style="font:inherit;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%"></p>
+  <p>محافظتك<br><select id="gv"><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option selected>البحيرة</option><option>الدقهلية</option></select></p>
+  <button class="btn" onclick="S.name=nm.value||'صديقي';S.gov=gv.value;startQuiz()">ابدأ الاختبار</button>
+ </div>
+</section>
+
+<section class="scr" id="s-quiz">
+ <div class="row" style="justify-content:space-between"><span class="mu" id="qc"></span><button class="ic" onclick="show('s-land')">خروج</button></div>
+ <div class="bar"><i id="qb"></i></div>
+ <h2 id="qt" style="margin-top:22px"></h2><div id="qo"></div>
+ <button class="btn sec" id="qprev" onclick="S.i--;renderQ()">السابق</button>
+</section>
+
+<section class="scr" id="s-res">
+ <h2>🎉 رشّحنا لك 3 تراكات يا <span id="rn"></span></h2>
+ <div id="resList"></div>
+ <div class="card"><b>بروفايلك (RIASEC)</b><div id="radar" style="max-width:300px;margin:auto"></div></div>
+ <div class="note">⚠️ النتيجة إرشادية، وبتتحسّن بعد ما تجرّب التراكات.</div>
+ <p class="row"><button class="btn sec" onclick="startQuiz()">إعادة الاختبار</button></p>
+</section>
+
+<section class="scr" id="s-track"></section>
+
+<section class="scr" id="s-lab">
+ <div class="card"><b>🧪 جرّب Cyber Security</b> <span class="tag">⏱ 35 دقيقة · مبتدئ</span><span class="tag" id="timer"></span></div>
+ <div class="card"><b>📋 الموقف:</b> إنت محلل أمن في شركة صغيرة. موظف استلم الرسالة دي. اضغط على <b>5 عناصر مشبوهة</b> فيها.</div>
+ <div class="card mail" id="mail">
+  <b>من:</b> <span class="sus" data-k="1">support@paypa1-secure.xyz</span><br>
+  <b>الموضوع:</b> <span class="sus" data-k="2">عاجل!! حسابك هيتقفل خلال ساعة</span><br><hr>
+  عزيزي <span class="sus" data-k="3">العميل العزيز</span>، لاحظنا نشاط غريب على حسابك. للتأكيد اضغط هنا:
+  <span class="sus" data-k="4">http://paypal-verify.xyz/login</span><br>
+  وأرسل لنا <span class="sus" data-k="5">كلمة السر ورقم البطاقة</span> في الرد.<br>
+  فريق الدعم — <span class="mu">شكراً لتعاونك</span>
+ </div>
+ <div class="row"><span id="found" class="big">0/5</span><button class="btn sec" onclick="hint()">💡 تلميح (-5 نقاط)</button></div>
+ <p class="mu" id="hintT"></p>
+ <button class="btn" id="labDone" disabled onclick="finishLab()">سلّم المهمة</button>
+</section>
+
+<section class="scr" id="s-fb">
+ <h2>👏 كشفت <span id="fbn"></span> من 5 عناصر مشبوهة</h2>
+ <div class="card"><b>رأيك في التجربة</b><div id="rate"></div></div>
+ <div class="row"><button class="btn" onclick="chooseTrack()">أكمل في التراك ده ← المسار</button><button class="btn sec" onclick="show('s-res')">جرّب تراك تاني</button></div>
+</section>
+
+<section class="scr" id="s-dash"></section>
+</main>
+<nav class="nav" id="nav"><button data-t="home" onclick="tab('home')">🏠 لوحتي</button><button data-t="road" onclick="tab('road')">🛣️ المسار</button><button data-t="opp" onclick="tab('opp')">📡 الفرص</button></nav>
+
+<script>
+const D=['R','I','A','S','E','C'],DN={R:'العملي',I:'التحليلي',A:'الإبداعي',S:'الاجتماعي',E:'القيادي',C:'المنظّم'};
+const TR=[
+{n:'Data Analysis',c:30,v:[0,5,1,1,2,4],d:'تحويل الأرقام لقرارات',day:'تنضّف داتا، تبني dashboards، وتشرح النتائج للإدارة.',em:'📊'},
+{n:'QA Engineering',c:20,v:[1,3,0,2,1,5],d:'تضمن إن المنتج شغال صح',day:'تكتب test cases، تلاقي bugs، وتتأكد من الجودة قبل الإطلاق.',em:'🐞'},
+{n:'UI/UX Design',c:10,v:[0,2,5,4,2,1],d:'تصمم تجربة الناس مع المنتج',day:'تعمل wireframes على Figma وتختبر التصميم مع مستخدمين.',em:'🎨'},
+{n:'Cyber Security',c:50,v:[3,5,1,0,2,3],d:'تحمي الأنظمة من الاختراق',day:'تحلل تهديدات، تفحص ثغرات، وتستجيب للحوادث.',em:'🛡️'},
+{n:'Backend Development',c:90,v:[3,4,1,0,1,3],d:'تبني منطق التطبيقات',day:'تكتب APIs وتصمم قواعد بيانات وتحل مشاكل الأداء.',em:'⚙️'},
+{n:'Business Analysis',c:5,v:[0,3,2,5,5,3],d:'همزة الوصل بين العميل والتيم',day:'تجمع المتطلبات، تكتب user stories، وتنسّق بين الأطراف.',em:'🤝'}];
+const Q=[
+['تفضّل تقضي يومك في:',[['🔍 أحلل مشكلة وألاقي سببها',{I:2,C:1}],['🎨 أصمم حاجة الناس تستخدمها',{A:2,S:1}],['⚙️ أبني نظام من الصفر',{R:2,I:1}]]],
+['لما بتشتغل في مجموعة، بتبقى:',[['🧭 اللي بيوزّع الشغل',{E:2,S:1}],['📋 اللي بيراجع التفاصيل',{C:2}],['💡 صاحب الأفكار الجديدة',{A:2,I:1}]]],
+['أنهي مشروع يشدّك؟',[['لعبة أمان بتكشف الثغرات',{I:2,R:1}],['تطبيق بواجهة جميلة',{A:2,S:1}],['تقرير بيوضّح اتجاهات المبيعات',{C:2,I:1}]]],
+['بتحب الشغل:',[['لوحدي بتركيز عالي',{I:1,R:1,C:1}],['مع ناس كتير طول اليوم',{S:2,E:1}],['مزيج بين الاتنين',{S:1,A:1,I:1}]]],
+['لما حاجة بتبوظ قدامك:',[['بدوّر في الأسباب خطوة بخطوة',{I:2,C:1}],['بجرّب حلول لحد ما تمشي',{R:2}],['بسأل حد ويشرحلي',{S:2}]]],
+['بتحب أنهي نوع مهام؟',[['مهام فيها قواعد واضحة وترتيب',{C:2}],['مهام مفتوحة وإبداعية',{A:2}],['مهام فيها تحدي وإقناع',{E:2,S:1}]]],
+['الأرقام والرياضة بالنسبة لك:',[['ممتعة جداً',{I:2,C:1}],['مقبولة لو في هدف',{I:1}],['مش بحبها',{A:1,S:1}]]],
+['بتحب تشتغل بإيدك على:',[['أدوات وأجهزة وشبكات',{R:2}],['ملفات وداتا وجداول',{C:2,I:1}],['تصاميم وشاشات',{A:2}]]]];
+const CODE=[['بكره الكود',0],['مش بحبه أوي',.25],['عادي',.5],['بحبه',.75],['بعشقه',1]];
+const OPP=[
+{n:'DEPI – Data Analysis Track',g:'all',t:'Data Analysis',d:3,c:'مجاني',w:'أونلاين + حضوري'},
+{n:'ITI – Software Testing',g:'القاهرة',t:'QA Engineering',d:4,c:'مجاني',w:'حضوري'},
+{n:'NTI – Cyber Security Basics',g:'الجيزة',t:'Cyber Security',d:12,c:'مجاني',w:'حضوري'},
+{n:'ITI – UI/UX Fundamentals',g:'الإسكندرية',t:'UI/UX Design',d:20,c:'مجاني',w:'حضوري'},
+{n:'DEPI – Cyber Security Track',g:'all',t:'Cyber Security',d:9,c:'مجاني',w:'أونلاين'},
+{n:'NTI – QA Fundamentals',g:'all',t:'QA Engineering',d:15,c:'مجاني',w:'أونلاين'},
+{n:'ITI – Backend with Node.js',g:'البحيرة',t:'Backend Development',d:6,c:'مجاني',w:'حضوري'},
+{n:'DEPI – Product & BA',g:'all',t:'Business Analysis',d:25,c:'مجاني',w:'أونلاين'}];
+const S={name:'أحمد',gov:'البحيرة',i:0,ans:[],code:.5,top:[],pts:0,track:null,done:{},labFound:0,streak:1,mine:true,viewT:null,lvl:0};
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('nav').classList.toggle('on',id==='s-dash');window.scrollTo(0,0)}
+function theme(){const r=document.documentElement;const d=getComputedStyle(r).getPropertyValue('--bg').trim()==='#0B1020';r.dataset.theme=d?'light':'dark'}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)}
+function addPts(n){S.pts+=n;$('pts').style.display='';$('pts').textContent='⭐ '+S.pts;toast((n>0?'+':'')+n+' نقطة')}
+$('trackPrev').innerHTML=TR.map(t=>`<div class="card">${t.em} <b>${t.n}</b><br><span class="mu">${t.d}</span><br><span class="chip">💻 برمجة ${t.c}%</span></div>`).join('');
+
+function startQuiz(){S.i=0;S.ans=[];show('s-quiz');renderQ()}
+function renderQ(){
+ const n=Q.length+1,i=S.i;$('qc').textContent=`سؤال ${i+1} من ${n}`;$('qb').style.width=(i/n*100)+'%';$('qprev').style.visibility=i?'visible':'hidden';
+ if(i<Q.length){$('qt').textContent=Q[i][0];$('qo').innerHTML=Q[i][1].map((o,k)=>`<button class="opt ${S.ans[i]===k?'sel':''}" onclick="pick(${k})">${o[0]}</button>`).join('')}
+ else{$('qt').textContent='علاقتك بالبرمجة إيه؟';$('qo').innerHTML=CODE.map((o,k)=>`<button class="opt ${S.ans[i]===k?'sel':''}" onclick="pick(${k})">${o[0]}</button>`).join('')}}
+function pick(k){S.ans[S.i]=k;if(S.i<Q.length){S.i++;renderQ()}else{S.code=CODE[k][1];result()}}
+function result(){
+ const u={R:0,I:0,A:0,S:0,E:0,C:0};Q.forEach((q,i)=>{const w=q[1][S.ans[i]][1];for(const k in w)u[k]+=w[k]});S.u=u;
+ const uv=D.map(k=>u[k]),un=Math.hypot(...uv)||1;
+ S.res=TR.map(t=>{const cos=t.v.reduce((a,x,i)=>a+x*uv[i],0)/(Math.hypot(...t.v)*un);const raw=cos-Math.abs(t.c/100-S.code)*.3;
+  const pct=Math.round(Math.max(40,Math.min(98,(raw-.35)/.6*100)));
+  const top=D.map((k,i)=>[k,t.v[i]*uv[i]]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>DN[x[0]]);
+  return{t,pct,why:`بتميل للجانب ${top[0]} و${top[1]}، ومستوى حبّك للبرمجة قريب من ${t.c}% اللي التراك محتاجه.`}}).sort((a,b)=>b.pct-a.pct);
+ S.top=S.res.slice(0,3);drawRes();show('s-res')}
+function drawRes(){
+ $('rn').textContent=S.name;
+ $('resList').innerHTML=S.top.map((r,i)=>`<div class="card"><div class="row" style="justify-content:space-between"><b>#${i+1} ${r.t.em} ${r.t.n}</b><span class="chip">تطابق ${r.pct}%</span></div>
+ <div class="bar"><i style="width:${r.pct}%"></i></div><p class="mu">رشّحناه لأنك: ${r.why}</p><span class="chip">💻 برمجة ${r.t.c}%</span>${S.labs&&S.labs[r.t.n]?' <span class="chip">🧪 جرّبته</span>':''}
+ <p class="row"><button class="btn" onclick="openTrack('${r.t.n}')">التفاصيل</button></p></div>`).join('');
+ const mx=Math.max(...D.map(k=>S.u[k]),1),c=150,R=100;
+ const pt=(i,f)=>{const a=-Math.PI/2+i*Math.PI/3;return[c+R*f*Math.cos(a),c+R*f*Math.sin(a)]};
+ const poly=f=>D.map((k,i)=>pt(i,f(k)).join(',')).join(' ');
+ $('radar').innerHTML=`<svg viewBox="0 0 300 300">${[.33,.66,1].map(f=>`<polygon points="${poly(()=>f)}" fill="none" stroke="var(--bd)"/>`).join('')}<polygon points="${poly(k=>S.u[k]/mx)}" fill="var(--pr)" fill-opacity=".3" stroke="var(--pr)" stroke-width="2"/>${D.map((k,i)=>{const[x,y]=pt(i,1.2);return`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" fill="var(--tx)">${DN[k]}</text>`}).join('')}</svg>`}
+
+function openTrack(n){
+ const t=TR.find(x=>x.n===n);S.viewT=n;const lab=n==='Cyber Security';
+ $('s-track').innerHTML=`<button class="ic" onclick="show('s-res')">رجوع</button><h1>${t.em} ${t.n}</h1><p class="mu">${t.d}</p>
+ <div class="row"><span class="chip">💻 برمجة ${t.c}%</span><span class="chip">📐 رياضيات ${t.v[1]*20}%</span><span class="chip">👥 تواصل ${t.v[3]*20}%</span><span class="chip">🎨 إبداع ${t.v[2]*20}%</span></div>
+ <div class="card"><b>يومك الفعلي</b><p>${t.day}</p></div>
+ <div class="grid"><div class="card"><b style="color:var(--ok)">مناسب لك لو</b><br>بتحب تفهم التفاصيل وتحل مشكلات.</div><div class="card"><b style="color:var(--da)">مش مناسب لك لو</b><br>عايز شغل مفيهوش أي تعلّم مستمر.</div></div>
+ ${lab?`<button class="btn" onclick="startLab()">🧪 جرّب التراك ده (35 دقيقة)</button>`:`<button class="btn" disabled>🧪 الـ Lab ده قريباً</button><p class="note">في النسخة التجريبية متاح Lab الـ Cyber Security بس.</p>`}
+ <p><button class="btn sec" onclick="S.track=S.viewT;chooseTrack(true)">أو اشوف الرودماب</button></p>`;
+ show('s-track')}
+
+let found=new Set(),tm,sec=0,hn=0;
+const HINTS=['بص على الدومين: فيه رقم 1 بدل حرف l','الإيميل بيطلب بيانات حساسة؟','الرابط مش بيبدأ بالدومين الرسمي'];
+function startLab(){found=new Set();hn=0;sec=0;$('found').textContent='0/5';$('hintT').textContent='';$('labDone').disabled=true;
+ document.querySelectorAll('.sus').forEach(e=>e.classList.remove('f','w'));show('s-lab');clearInterval(tm);tm=setInterval(()=>{sec++;$('timer').textContent='⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},1000)}
+$('mail').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k||found.has(k))return;found.add(k);e.target.classList.add('f');$('found').textContent=found.size+'/5';if(found.size>=1)$('labDone').disabled=false});
+function hint(){if(hn<3){$('hintT').textContent='💡 '+HINTS[hn++];addPts(-5);if(S.pts<0)S.pts=0}}
+function finishLab(){clearInterval(tm);S.labFound=found.size;$('fbn').textContent=found.size;
+ const ok=found.size;addPts(75+ok*10);S.labs=S.labs||{};S.labs['Cyber Security']=true;
+ $('rate').innerHTML=['الوقت عدّى بسرعة؟','استمتعت بالمهمة؟','تحب تكمل فيه سنة؟'].map((q,i)=>`<p>${q}<br>${[1,2,3,4,5].map(n=>`<button class="ic" data-q="${i}" onclick="rt(this,${i},${n})">${n}</button>`).join(' ')}</p>`).join('');
+ S.rate={};show('s-fb')}
+function rt(b,q,n){S.rate[q]=n;document.querySelectorAll(`[data-q="${q}"]`).forEach(x=>x.style.background='');b.style.background='var(--soft)';
+ if(Object.keys(S.rate).length===3){const avg=(S.rate[0]+S.rate[1]+S.rate[2])/3,r=S.res.find(x=>x.t.n==='Cyber Security');r.pct=Math.max(40,Math.min(98,r.pct+Math.round((avg-3)*6)));S.res.sort((a,b)=>b.pct-a.pct);S.top=S.res.slice(0,3);drawRes();toast('تم تحديث ترتيب التراكات حسب تجربتك 🔄')}}
+function chooseTrack(v){if(!v)S.track='Cyber Security';S.track=S.track||S.top[0].t.n;S.stages=null;S.done={};dash('home')}
+
+function stages(){const t=S.track;return[{t:'الأساسيات',k:[['مقدمة عن '+t,'قراءة',20],['الأدوات الأساسية','فيديو',20]]},{t:'التطبيق العملي',k:[['تمرين عملي أول','تمرين',30],['Mini Quiz','كويز',50]]},{t:'المشروع الختامي',k:[['مشروع صغير للـ Portfolio','مشروع',100]]}]}
+function dash(t){S.tab=t;show('s-dash');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('a',b.dataset.t===t));
+ const st=stages(),all=st.flatMap(s=>s.k),dn=all.filter(x=>S.done[x[0]]).length,pc=Math.round(dn/all.length*100),nxt=all.find(x=>!S.done[x[0]]);
+ const lv=S.pts>=1000?4:S.pts>=500?3:S.pts>=200?2:1;
+ const opps=()=>OPP.filter(o=>(o.g==='all'||o.g===S.gov)&&(!S.mine||o.t===S.track));
+ const oc=o=>`<div class="card"><b>${o.n}</b> ${o.d<=7?`<span class="tag" style="background:var(--da);color:#fff">🔥 ${o.d} أيام</span>`:`<span class="tag">⏳ ${o.d} يوم</span>`}<br><span class="mu">📍 ${o.g==='all'?'كل المحافظات':o.g} · ${o.w} · 💰 ${o.c}</span><br><span class="chip">${o.t}</span> <button class="btn sec" style="padding:4px 14px">قدّم الآن ↗</button></div>`;
+ let h='';
+ if(t==='home')h=`<h2>أهلاً ${S.name} 👋</h2><div class="grid"><div class="card"><div class="big">⭐ ${S.pts}</div>Level ${lv}</div><div class="card"><div class="big">🔥 ${S.streak}</div>يوم متتالي</div><div class="card"><div class="big">🏅 ${Object.keys(S.done).length>1?1:0}</div>Badges</div></div>
+ <div class="grid"><div class="card">🎯 <b>تراكك الحالي</b><br>${S.track}<div class="bar" style="margin:8px 0"><i style="width:${pc}%"></i></div>${pc}% <button class="btn" onclick="dash('road')">كمّل المسار</button></div>
+ <div class="card">📍 <b>الخطوة التالية</b><br>${nxt?nxt[0]+` · +${nxt[2]} نقطة`:'خلّصت المسار! 🎉'}${nxt?`<br><button class="btn" onclick="doTask('${nxt[0]}')">ابدأ الآن</button>`:''}</div></div>
+ <div class="card"><b>📡 فرص مرشحة لك (${S.gov} · ${S.track})</b>${opps().slice(0,2).map(o=>`<p>• ${o.n} — ⏳ ${o.d} يوم</p>`).join('')||'<p class="mu">مفيش فرص حالياً</p>'}<button class="btn sec" onclick="dash('opp')">عرض الكل</button></div>
+ <div class="card">🧪 <b>تراكات جرّبتها</b><br>${S.labs?'✅ Cyber Security':'لسه ما جرّبتش حاجة'}</div>`;
+ if(t==='road')h=`<h2>🛣️ مسار: ${S.track}</h2><div class="bar"><i style="width:${pc}%"></i></div><p class="mu">${pc}% · ⭐ ${S.pts}</p>`+st.map((s,i)=>{const lock=i>0&&!st[i-1].k.every(x=>S.done[x[0]]);return`<div class="card ${lock?'lock':''}"><b>${lock?'🔒':'●'} المرحلة ${i+1}: ${s.t}</b>${s.k.map(x=>`<div class="task"><input type="checkbox" ${S.done[x[0]]?'checked':''} ${lock||S.done[x[0]]?'disabled':''} onchange="doTask('${x[0]}')"><span>${x[0]} <span class="tag">${x[1]}</span></span><span class="chip" style="margin-inline-start:auto">+${x[2]}</span></div>`).join('')}</div>`}).join('')+`<button class="btn sec" onclick="show('s-res')">غيّر التراك</button>`;
+ if(t==='opp')h=`<h2>📡 رادار الفرص</h2><div class="row"><select onchange="S.gov=this.value;dash('opp')">${['القاهرة','الجيزة','الإسكندرية','البحيرة','الدقهلية'].map(g=>`<option ${g===S.gov?'selected':''}>${g}</option>`).join('')}</select><label><input type="checkbox" ${S.mine?'checked':''} onchange="S.mine=this.checked;dash('opp')"> تراكي فقط</label><span class="mu">${opps().length} نتيجة</span></div>${opps().map(oc).join('')||'<div class="card mu">مفيش فرص بالفلاتر دي. جرّب تشيل فلتر التراك.</div>'}<div class="note">بيانات تجريبية للعرض فقط.</div>`;
+ $('s-dash').innerHTML=h}
+function doTask(n){const x=stages().flatMap(s=>s.k).find(k=>k[0]===n);if(!x||S.done[n])return;S.done[n]=1;addPts(x[2]);dash(S.tab)}
+function tab(t){dash(t)}
+</script>
+</body>
+</html>

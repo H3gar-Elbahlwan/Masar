@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مسار | Masar – Prototype v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8FAFC;--sf:#fff;--tx:#0F172A;--mu:#64748B;--pr:#4F46E5;--ac:#0EA5A4;--ok:#10B981;--wa:#F59E0B;--da:#EF4444;--bd:#E2E8F0;--soft:#EEF2FF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1020;--sf:#151B2E;--tx:#E2E8F0;--mu:#94A3B8;--pr:#818CF8;--ac:#2DD4BF;--ok:#34D399;--wa:#FBBF24;--da:#F87171;--bd:#26304A;--soft:#1E2547}}
+:root[data-theme="dark"]{--bg:#0B1020;--sf:#151B2E;--tx:#E2E8F0;--mu:#94A3B8;--pr:#818CF8;--ac:#2DD4BF;--ok:#34D399;--wa:#FBBF24;--da:#F87171;--bd:#26304A;--soft:#1E2547}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,sans-serif;line-height:1.7}
+button{font:inherit;cursor:pointer}input,select{font:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;max-width:900px;margin:auto}
+.logo{font-weight:800;font-size:1.2rem;color:var(--pr);cursor:pointer}
+main{max-width:900px;margin:auto;padding:4px 18px 100px}
+h1{font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.35;margin:.3em 0;font-weight:800}h2{font-size:1.3rem;margin:.5em 0}
+.mu{color:var(--mu)}.sm{font-size:.85rem}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-weight:600}
+.btn.sec{background:var(--sf);color:var(--pr);border:1px solid var(--pr)}.btn:disabled{opacity:.4;cursor:default}
+.ic{background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:3px 12px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:10px 0}
+.card.click{cursor:pointer}.card.click:hover{border-color:var(--pr)}
+.hero{padding:26px 20px;border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--pr) 22%,transparent),color-mix(in srgb,var(--ac) 18%,transparent));backdrop-filter:blur(10px);border:1px solid var(--bd);margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.bar{height:9px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pr);border-radius:9px;transition:width .4s}
+.opt{display:block;width:100%;text-align:start;background:var(--sf);color:var(--tx);border:1.5px solid var(--bd);border-radius:14px;padding:13px;margin:8px 0}
+.opt:hover,.opt.sel{border-color:var(--pr);background:var(--soft)}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.opt.bad{border-color:var(--da);background:color-mix(in srgb,var(--da) 12%,transparent)}
+.chip{display:inline-block;background:var(--soft);color:var(--pr);border-radius:20px;padding:1px 11px;font-size:.82rem;margin:2px}
+.chip.on{background:var(--pr);color:#fff}button.chip{border:0}
+.steps{display:flex;gap:4px;margin:10px 0}.steps span{flex:1;text-align:center;font-size:.75rem;padding:4px 0;border-bottom:3px solid var(--bd);color:var(--mu)}.steps .on{border-color:var(--pr);color:var(--pr);font-weight:600}.steps .dn{border-color:var(--ok)}
+.mail{background:var(--bg);border:1px dashed var(--bd);border-radius:12px;padding:12px;line-height:2}
+.sus{cursor:pointer;border-radius:4px;border-bottom:2px dashed var(--mu)}.sus.f{background:color-mix(in srgb,var(--ok) 28%,transparent);border-color:var(--ok)}
+.note{font-size:.85rem;background:var(--soft);border-radius:10px;padding:8px 12px;color:var(--mu);margin:8px 0}
+.nav{position:fixed;bottom:0;inset-inline:0;display:flex;justify-content:center;gap:6px;background:var(--sf);border-top:1px solid var(--bd);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;max-width:150px;background:none;border:0;color:var(--mu);padding:5px;border-radius:10px}.nav button.a{color:var(--pr);background:var(--soft);font-weight:600}
+.task{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.res{background:var(--bg);border-radius:12px;padding:10px;margin:6px 0 10px}
+.rb{display:flex;align-items:center;gap:8px;font-size:.82rem}.rb .bar{flex:1;height:6px}
+.toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:7px 18px;border-radius:20px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:9}.toast.on{opacity:1}
+select,input[type=text]{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:6px 10px}
+</style>
+</head>
+<body>
+<div class="top"><span class="logo" onclick="go('home')">🧭 مسار · Masar</span><button class="ic" onclick="theme()">🌓</button></div>
+<div class="toast" id="toast"></div>
+<main id="app"></main>
+<nav class="nav" id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id);
+const F=[
+{id:'net',e:'🌐',n:'الشبكات والبنية التحتية',subs:['Networking','Cloud Computing','System Administration','IT Support'],v:[1,2,0,1,3],code:'قليلة',what:'تخلّي الأجهزة والخدمات تتكلم مع بعض وتفضل شغالة.',day:'تفحص اتصال، تظبط أجهزة، وتحل أعطال المستخدمين.',need:'مفيش برمجة تقريباً. مهم تحب تفهم إزاي الأجهزة بتشتغل.'},
+{id:'sec',e:'🛡️',n:'الأمن السيبراني',subs:['Network Security','SOC','Penetration Testing','Digital Forensics'],v:[2,3,0,0,2],code:'قليلة إلى متوسطة',what:'تحمي الناس والأنظمة من الاختراق والاحتيال.',day:'تراقب تنبيهات، تحلل رسائل مشبوهة، وتكتب تقارير.',need:'فضول وتركيز على التفاصيل. الكود يظهر في تخصصات معينة بس.'},
+{id:'dev',e:'💻',n:'البرمجة وتطوير البرمجيات',subs:['Web','Mobile','Backend','Desktop','Game Development'],v:[3,2,1,0,1],code:'كثيرة',what:'تبني التطبيقات والمواقع والألعاب.',day:'تكتب كود، تصلح أخطاء، وتراجع شغل زمايلك.',need:'صبر على حل المشكلات. كل تخصص ليه مستوى رياضيات مختلف.'},
+{id:'data',e:'📊',n:'البيانات والذكاء الاصطناعي',subs:['Data Analysis','Data Engineering','Machine Learning','AI Applications'],v:[2,3,0,1,0],code:'قليلة إلى متوسطة',what:'تحوّل الأرقام لقرارات مفهومة.',day:'تنضّف بيانات، تبني تقارير، وتشرح النتائج.',need:'حب للأرقام. تحليل البيانات يبدأ بجداول قبل أي كود.'},
+{id:'design',e:'🎨',n:'التصميم الرقمي',subs:['UI/UX','Product Design','Graphic Design','Motion Graphics'],v:[0,1,3,2,0],code:'لا يوجد',what:'تصمم شكل وتجربة المنتجات اللي الناس بتستخدمها.',day:'ترسم شاشات، تجمع ملاحظات، وتعدّل التصميم.',need:'ذوق وملاحظة. مفيش كود.'},
+{id:'media',e:'🎬',n:'المونتاج والإنتاج الرقمي',subs:['Video Editing','Animation','التصوير الرقمي','الصوتيات'],v:[0,0,3,1,2],code:'لا يوجد',what:'تحوّل لقطات وأصوات لحكاية مؤثرة.',day:'تقص وترتب مقاطع، تضبط الصوت، وتسلّم فيديوهات.',need:'حس إيقاع وصبر في التفاصيل.'},
+{id:'mkt',e:'📣',n:'صناعة المحتوى والتسويق الرقمي',subs:['Content Creation','Digital Marketing','SEO','Social Media','Marketing Analytics'],v:[0,2,2,3,0],code:'لا يوجد',what:'توصّل المنتجات والأفكار للناس المناسبين.',day:'تكتب محتوى، تدير حملات، وتقرأ أرقام التفاعل.',need:'تواصل وفضول لسلوك الناس.'},
+{id:'other',e:'🤖',n:'مجالات تقنية أخرى',subs:['Embedded Systems','IoT','Robotics','DevOps','Quality Assurance'],v:[2,2,1,0,3],code:'متوسطة',what:'تقنيات متخصصة بتربط البرمجيات بالعالم الحقيقي أو بالجودة.',day:'تختبر، تركّب، وتحسّن أنظمة.',need:'يختلف حسب التخصص.'}];
+const Q=[
+['تفضّل تقضي وقتك في:',[['أفكك مشكلة وأفهم سببها',[0,2,0,0,1]],['أصمم أو أحرر حاجة بشكل حلو',[0,0,2,1,0]],['أبني أو أركّب حاجة بإيدي',[1,0,0,0,2]]]],
+['في شغل جماعي بتحب تكون:',[['اللي بيتواصل ويقنع',[0,0,0,2,0]],['اللي بيراجع التفاصيل',[0,2,0,0,0]],['صاحب الأفكار الجديدة',[0,0,2,1,0]]]],
+['الأرقام والجداول بالنسبة لك:',[['ممتعة',[0,2,0,0,0]],['مقبولة لو في هدف',[0,1,0,0,0]],['مش بحبها',[0,0,1,1,0]]]],
+['علاقتك بالكتابة بالأكواد:',[['بحبها',[3,0,0,0,0]],['ممكن أجرّب',[1,0,0,0,0]],['بفضّل بدونها',[0,0,1,1,0]]]],
+['أنهي موقف بيشدّك؟',[['أكتشف رسالة احتيال',[1,2,0,0,0]],['أجهّز شبكة تشتغل',[0,1,0,0,2]],['أعمل حملة تنتشر',[0,0,1,2,0]]]],
+['بتحب الشغل:',[['بتركيز لوحدي',[1,1,0,0,1]],['مع ناس كتير',[0,0,0,2,0]],['مزيج',[0,1,1,1,0]]]]];
+const TN=['البرمجة','التحليل','الإبداع','التعامل مع الناس','الشغل العملي بالأجهزة'];
+const OPP=[['DEPI – Data Analysis','all','data',3],['ITI – Networking Basics','القاهرة','net',8],['NTI – Cyber Security','الجيزة','sec',12],['ITI – UI/UX','الإسكندرية','design',20],['DEPI – Digital Marketing','all','mkt',9],['ITI – Web Development','البحيرة','dev',6]];
+const S={f:null,start:null,done:{},saved:{},rate:{},qi:0,qa:[],top:null,ls:0,lf:{},lo:null,open:{},gov:'البحيرة',v:'home'};
+const fo=id=>F.find(x=>x.id===id);
+function theme(){const r=document.documentElement;r.dataset.theme=getComputedStyle(r).getPropertyValue('--bg').trim()==='#0B1020'?'light':'dark'}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1700)}
+function go(v,a){S.v=v;if(v==='field')S.vf=a;if(v==='quiz'){S.qi=0;S.qa=[]}if(v==='lab'){S.ls=0;S.lf={};S.lo=null}R();window.scrollTo(0,0)}
+const TAB={home:'home',quiz:'home',res:'home',fields:'fields',field:'fields',lab:'fields',road:'journey',journey:'journey',opp:'opp'};
+function R(){const m={home,quiz,res,fields,field,lab,road,journey,opp};$('app').innerHTML=m[S.v]();
+ $('nav').innerHTML=[['home','🏠 الرئيسية'],['fields','🧭 المجالات'],['journey','🛣️ رحلتي'],['opp','📡 الفرص']].map(t=>`<button class="${TAB[S.v]===t[0]?'a':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}
+const back=(t,v)=>`<button class="ic" onclick="go('${v}')">← ${t}</button>`;
+
+function home(){return `<div class="hero"><h1>مش لازم تنجح في أول مجال تجربه</h1><p class="mu">ومش معنى إن مجال مش مناسب لك إنك مش مناسب للتكنولوجيا كلها. اكتشف اختياراتك، جرّب بنفسك، واعرف خطوتك الجاية.</p></div>
+<h2>تحب تبدأ إزاي؟</h2><div class="grid">
+<div class="card click" onclick="go('quiz')"><div class="big" style="font-size:1.8rem">🤔</div><b>مش عارف أبدأ منين</b><p class="mu sm">اختبار ميول قصير واختياري يرشّح لك 3 مجالات مع الأسباب.</p><span class="chip">اختياري تماماً</span></div>
+<div class="card click" onclick="go('fields')"><div style="font-size:1.8rem">🎯</div><b>عارف المجال اللي عايزه</b><p class="mu sm">ادخل مباشرة على المجال واختار نقطة بدايتك. من غير أي اختبار.</p><span class="chip">دخول مباشر</span></div></div>
+<h2>إزاي بنساعدك؟</h2><div class="grid"><div class="card">📖 <b>افهم</b><br><span class="mu sm">شرح بسيط لأي مجال بدون مصطلحات معقدة</span></div><div class="card">🧪 <b>جرّب</b><br><span class="mu sm">تجربة قصيرة موجّهة قبل ما تلتزم</span></div><div class="card">🛣️ <b>اتعلّم</b><br><span class="mu sm">خارطة مرنة ومصادر متقيّمة</span></div><div class="card">📡 <b>اتقدّم</b><br><span class="mu sm">فرص محلية مرتبطة بمجالك</span></div></div>`}
+
+function quiz(){const i=S.qi,q=Q[i];return `<div class="row" style="justify-content:space-between">${back('رجوع','home')}<button class="btn sec" onclick="go('fields')">تخطّى الاختبار ← المجالات</button></div>
+<p class="mu sm">سؤال ${i+1} من ${Q.length} · مفيش إجابة صح أو غلط</p><div class="bar"><i style="width:${i/Q.length*100}%"></i></div>
+<h2 style="margin-top:18px">${q[0]}</h2>${q[1].map((o,k)=>`<button class="opt ${S.qa[i]===k?'sel':''}" onclick="qp(${k})">${o[0]}</button>`).join('')}${i?`<button class="ic" onclick="S.qi--;R()">السابق</button>`:''}`}
+function qp(k){S.qa[S.qi]=k;if(S.qi<Q.length-1){S.qi++;R()}else{
+ const u=[0,0,0,0,0];Q.forEach((q,i)=>q[1][S.qa[i]][1].forEach((x,j)=>u[j]+=x));S.u=u;
+ S.top=F.map(f=>({f,s:f.v.reduce((a,x,j)=>a+x*u[j],0)})).sort((a,b)=>b.s-a.s).slice(0,3).map(r=>{const t=u.map((x,j)=>[x*f2(r.f,j),j]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>TN[x[1]]);return{f:r.f,why:`إجاباتك بتميل لـ ${t[0]} و${t[1]}، وده مهم في المجال ده.`}});go('res')}}
+const f2=(f,j)=>f.v[j];
+function res(){return `${back('المجالات','fields')}<h2>🎉 3 مجالات تستاهل تستكشفها</h2>${S.top.map((r,i)=>`<div class="card"><b>#${i+1} ${r.f.e} ${r.f.n}</b><p class="mu sm">${r.f.what}</p><p class="sm">رشّحناه لأن: ${r.why}</p><span class="chip">💻 برمجة: ${r.f.code}</span><p><button class="btn" onclick="go('field','${r.f.id}')">اعرف أكتر</button></p></div>`).join('')}
+<div class="note">ده ترشيح مبدئي مش حكم عليك. تقدر تدخل أي مجال تاني في أي وقت، وتغيّر رأيك براحتك.</div><button class="btn sec" onclick="go('quiz')">أعيد الاختبار</button>`}
+
+function fields(){return `<h2>🧭 مجالات التكنولوجيا والإبداع الرقمي</h2><p class="mu sm">اختار أي مجال مباشرة. مفيش اختبار مطلوب.</p><div class="grid">${F.map(f=>`<div class="card click" onclick="go('field','${f.id}')"><b>${f.e} ${f.n}</b><div>${f.subs.slice(0,4).map(s=>`<span class="chip">${s}</span>`).join('')}</div><span class="chip" style="background:var(--bd);color:var(--tx)">💻 ${f.code}</span></div>`).join('')}</div>`}
+
+function field(){const f=fo(S.vf),lab=f.id==='sec';return `${back('المجالات','fields')}<h1>${f.e} ${f.n}</h1><p class="mu">${f.what}</p>
+<div class="card"><b>ماذا يفعل العاملون فيه؟</b><p>${f.day}</p><b>إيه المطلوب؟</b><p>${f.need}</p><b>التخصصات</b><div>${f.subs.map(s=>`<span class="chip">${s}</span>`).join('')}</div></div>
+<div class="grid"><div class="card"><b>🧪 جرّب الأول</b><p class="mu sm">تجربة قصيرة للمبتدئين، مش امتحان.</p><button class="btn" ${lab?'':'disabled'} onclick="go('lab')">${lab?'ابدأ التجربة':'قريباً'}</button></div>
+<div class="card"><b>🛣️ ابدأ التعلم</b><p class="mu sm">اختار نقطة بدايتك وادخل الخارطة.</p><button class="btn sec" onclick="S.f='${f.id}';go('road')">افتح الـ Roadmap</button></div></div>`}
+
+const LAB={clues:[['support@paypa1-secure.xyz','الدومين فيه رقم 1 بدل حرف l، وامتداد مش رسمي.'],['عاجل!! حسابك هيتقفل خلال ساعة','الاستعجال بيمنعك من التفكير. ده أسلوب احتيال مشهور.'],['ابعتلنا كلمة السر','أي جهة محترمة ما بتطلبش كلمة السر بالإيميل أبداً.']]};
+function lab(){const st=['افهم','شاهد','جرّب','النتيجة','فكّر'],s=S.ls;let h=`${back('المجال','field')}<h2>🧪 جرّب الأمن السيبراني</h2><p class="mu sm">⏱ 15 دقيقة · للمبتدئين · مش امتحان</p><div class="steps">${st.map((x,i)=>`<span class="${i===s?'on':i<s?'dn':''}">${x}</span>`).join('')}</div>`;
+ if(s===0)h+=`<div class="card"><b>الأمن السيبراني ببساطة</b><p>هو حماية الناس والأنظمة من اللي بيحاول يخدعهم أو يخترقهم. من أشهر الطرق: <b>Phishing</b>، يعني رسالة مزيفة بتتنكّر في شكل جهة موثوقة عشان تسرق بياناتك.</p><div class="note">مصطلحات: <b>دومين</b> = عنوان الموقع (زي google.com) · <b>Flag</b> = علامة تحذير</div></div><button class="btn" onclick="S.ls=1;R()">فهمت، كمّل</button>`;
+ if(s===1)h+=`<div class="card"><b>شوف المحلل بيفكر إزاي</b><p class="mu sm">اضغط على كل نقطة عشان تشوف تفسيرها.</p><div class="mail">من: <span class="sus ${S.lf.a?'f':''}" onclick="S.lf.a=1;R()">support@paypa1-secure.xyz</span><br>${S.lf.a?`<span class="chip">${LAB.clues[0][1]}</span><br>`:''}الموضوع: <span class="sus ${S.lf.b?'f':''}" onclick="S.lf.b=1;R()">عاجل!! حسابك هيتقفل خلال ساعة</span><br>${S.lf.b?`<span class="chip">${LAB.clues[1][1]}</span>`:''}</div></div><button class="btn" onclick="S.ls=2;S.lf={};R()">جاهز أجرّب</button>`;
+ if(s===2)h+=`<div class="card"><b>دورك: رسالة جديدة. اضغط على الأجزاء المشبوهة (3)</b><div class="mail">من: <span class="sus ${S.lf.c0?'f':''}" onclick="S.lf.c0=1;R()">hr@c0mpany-benefits.xyz</span><br>عزيزي الموظف، <span class="sus ${S.lf.c1?'f':''}" onclick="S.lf.c1=1;R()">آخر فرصة اليوم</span> لتحديث بياناتك. <span class="sus ${S.lf.c2?'f':''}" onclick="S.lf.c2=1;R()">ابعتلنا كلمة السر</span> في الرد.</div><p class="mu sm">لقيت: ${['c0','c1','c2'].filter(k=>S.lf[k]).length}/3 ${S.lf.h?'· 💡 بص على الدومين والاستعجال':''}</p><button class="ic" onclick="S.lf.h=1;R()">💡 تلميح</button></div>
+ <b>وبعدين تعمل إيه؟</b>${[['أضغط على اللينك وأحدّث بياناتي',0],['أتجاهلها وأبلّغ فريق الأمن',1],['أرد وأبعت البيانات',0]].map((o,i)=>`<button class="opt ${S.lo!==null&&o[1]?'good':''} ${S.lo===i&&!o[1]?'bad':''}" onclick="S.lo=${i};R()">${o[0]}</button>`).join('')}${S.lo!==null?`<button class="btn" onclick="S.ls=3;R()">شوف النتيجة</button>`:''}`;
+ if(s===3){const n=['c0','c1','c2'].filter(k=>S.lf[k]).length;h+=`<div class="card"><b>لقيت ${n} من 3 علامات</b>${LAB.clues.map(c=>`<p class="sm">• <b>${c[0]}</b>: ${c[1]}</p>`).join('')}<p>${S.lo===1?'✅ قرار سليم: التجاهل مع الإبلاغ هو التصرف الصح.':'💡 الأفضل هنا: تجاهل الرسالة وإبلاغ فريق الأمن. الضغط أو الرد بيعرّض بياناتك للخطر.'}</p></div><div class="note">النتيجة دي للتعلم بس، مش مقياس لقدراتك.</div><button class="btn" onclick="S.ls=4;R()">كمّل</button>`}
+ if(s===4)h+=`<div class="card"><b>إيه رأيك في التجربة؟</b>${[['استمتعت؟',['أيوه','نوعاً ما','لا']],['عايز تعرف أكتر؟',['أيوه','ممكن','لا']],['الجزء الأصعب؟',['المصطلحات','التركيز','مفيش']]].map((q,i)=>`<p>${q[0]}<br>${q[1].map(o=>`<button class="chip ${S.lf['r'+i]===o?'on':''}" onclick="S.lf['r${i}']='${o}';R()">${o}</button>`).join('')}</p>`).join('')}</div><div class="row"><button class="btn" onclick="S.f='sec';go('road')">ابدأ التعلم</button><button class="btn sec" onclick="go('fields')">أجرّب مجال تاني</button></div>`;
+ return h}
+
+const SG=[['الأساسيات','مفيش متطلبات، ابدأ من هنا.',['ما هو {n}؟','المصطلحات والأدوات الأساسية']],['التطبيق العملي','يفضّل تعرف أساسيات المرحلة 1.',['أول تمرين عملي','مشكلة حقيقية صغيرة']],['مشروع صغير','يفضّل تخلّص تمارين المرحلة 2.',['مشروع للـ Portfolio']]];
+const hs=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7);
+function rs(id){const h=hs(id);return{c:3.6+h%14/10,l:3.4+h%11/10,p:3.5+h%13/10,rec:68+h%28,n:12+h%60}}
+function road(){if(!S.f)S.f='sec';const f=fo(S.f);const all=SG.flatMap((s,i)=>s[2].map(t=>f.id+i+t)),dn=all.filter(k=>S.done[k]).length;
+ let h=`<div class="row" style="justify-content:space-between"><h2>🛣️ ${f.e} ${f.n}</h2><button class="ic" onclick="go('fields')">غيّر المجال</button></div><div class="bar"><i style="width:${dn/all.length*100}%"></i></div><p class="mu sm">${dn} من ${all.length} مهمة · بيانات المصادر تجريبية</p>
+<div class="card"><b>تحب تبدأ منين؟</b><div>${[['زيرو','🌱 من الصفر'],['basic','📘 عندي أساسيات'],['prior','🚀 عندي معرفة سابقة']].map(o=>`<button class="chip ${S.start===o[0]?'on':''}" onclick="S.start='${o[0]}';R()">${o[1]}</button>`).join('')}</div><p class="mu sm">اختيار مبدئي تقدر تغيّره في أي وقت. مفيش اختبار.</p></div>`;
+ SG.forEach((s,i)=>{const rec=(S.start==='basic'&&i===1)||(S.start==='prior'&&i===2)||((!S.start||S.start==='زيرو')&&i===0);
+  h+=`<div class="card"><b>المرحلة ${i+1}: ${s[0]}</b> ${rec?'<span class="chip on">ابدأ من هنا</span>':''}<p class="mu sm">📌 ${s[1]}</p>`;
+  s[2].forEach(t=>{const k=f.id+i+t,id=k,r=rs(id),rt=S.rate[id];
+   h+=`<div class="task"><input type="checkbox" ${S.done[k]?'checked':''} onchange="S.done['${k}']=this.checked;R()"><span>${t.replace('{n}',f.subs[0])}</span><button class="ic" style="margin-inline-start:auto" onclick="S.open['${k}']=!S.open['${k}'];R()">المصدر</button></div>`;
+   if(S.open[k])h+=`<div class="res"><b>${t.replace('{n}',f.subs[0])} للمبتدئين</b><p class="mu sm">القناة: (مثال) · عربي · مبتدئ · آخر مراجعة: أكتوبر 2026</p>
+   ${[['وضوح الشرح',r.c],['مناسبة المستوى',r.l],['الفائدة العملية',r.p]].map(x=>`<div class="rb"><span style="width:100px">${x[0]}</span><div class="bar"><i style="width:${x[1]/5*100}%"></i></div>${x[1].toFixed(1)}</div>`).join('')}
+   <p class="sm">👍 ${r.rec}% يوصون به (${r.n} تقييم)</p><div class="row"><button class="chip ${S.saved[id]?'on':''}" onclick="S.saved['${id}']='${t.replace('{n}',f.subs[0])}';R();toast('تم الحفظ')">🔖 احفظ</button><button class="chip ${rt==='y'?'on':''}" onclick="S.rate['${id}']='y';R();toast('تقييمك محفوظ، تقدر تعدّله')">👍 أوصي به</button><button class="chip ${rt==='n'?'on':''}" onclick="S.rate['${id}']='n';R();toast('تقييمك محفوظ، تقدر تعدّله')">👎 لا</button><button class="chip" onclick="toast('شكراً، هنراجع الرابط')">🚩 بلّغ عن رابط</button></div>${rt?'<p class="mu sm">لك تقييم واحد لكل مصدر، والتعديل بيستبدله.</p>':''}</div>`});
+  h+=`${i>0?`<button class="ic" onclick="S.start='زيرو';R();toast('طبيعي جداً، الرجوع للأساسيات جزء من التعلم')">صعب عليّ؟ ارجع للأساسيات</button>`:''}</div>`});
+ return h}
+
+function journey(){if(!S.f)return `<h2>🛣️ رحلتي</h2><div class="card"><p>لسه ما اخترتش مجال. وده عادي جداً.</p><div class="row"><button class="btn" onclick="go('quiz')">اعرف المجالات المناسبة</button><button class="btn sec" onclick="go('fields')">اختار مجال</button></div></div>`;
+ const f=fo(S.f),sv=Object.entries(S.saved);return `<h2>🛣️ رحلتي</h2><div class="card"><b>${f.e} ${f.n}</b><p class="mu sm">نقطة البداية: ${{زيرو:'من الصفر',basic:'عندي أساسيات',prior:'معرفة سابقة'}[S.start]||'لم تحدد'}</p><div class="row"><button class="btn" onclick="go('road')">كمّل الـ Roadmap</button><button class="btn sec" onclick="go('fields')">غيّر المجال</button></div></div>
+<div class="card"><b>🔖 مصادري المحفوظة</b>${sv.length?sv.map(x=>`<p class="sm">• ${x[1]}</p>`).join(''):'<p class="mu sm">مفيش مصادر محفوظة لسه.</p>'}</div>`}
+
+function opp(){const l=OPP.filter(o=>(o[1]==='all'||o[1]===S.gov)&&(!S.fo||o[2]===S.f));return `<h2>📡 فرص محلية</h2><div class="row"><select onchange="S.gov=this.value;R()">${['القاهرة','الجيزة','الإسكندرية','البحيرة','الدقهلية'].map(g=>`<option ${g===S.gov?'selected':''}>${g}</option>`).join('')}</select>${S.f?`<label class="sm"><input type="checkbox" ${S.fo?'checked':''} onchange="S.fo=this.checked;R()"> مجالي بس</label>`:''}<span class="mu sm">${l.length} نتيجة</span></div>${l.map(o=>`<div class="card"><b>${o[0]}</b> <span class="chip">${o[3]<=7?'🔥':'⏳'} ${o[3]} يوم</span><br><span class="mu sm">📍 ${o[1]==='all'?'كل المحافظات':o[1]} · ${fo(o[2]).n}</span></div>`).join('')||'<div class="card mu">مفيش نتايج بالفلاتر دي.</div>'}<div class="note">بيانات تجريبية. في النسخة الحقيقية الفرص بتتضاف وتتراجع من لوحة الإدارة.</div>`}
+R();
+</script>
+</body>
+</html>
