@@ -28,6 +28,7 @@ export function AppProvider({
     loadPreference<Theme>('theme', ['dark', 'light'], 'dark'),
   )
   const [tid, setTid] = useState('net')
+  const [tidChosen, setTidChosen] = useState(false) // 'net' is only the starting default until a track is picked
   const [xp, setXp] = useState(0)
   const [badges, setBadges] = useState<Record<string, true>>({})
   const [done, setDone] = useState<Record<string, true>>({})
@@ -96,6 +97,7 @@ export function AppProvider({
       lang,
       theme,
       tid,
+      tidChosen,
       xp,
       badges,
       done,
@@ -112,7 +114,10 @@ export function AppProvider({
       toggleLang: () => setLang((l) => (l === 'ar' ? 'en' : 'ar')),
       toggleTheme: () => setTheme((th) => (th === 'dark' ? 'light' : 'dark')),
       setTid: (trackId) => {
-        if (TRACK_BY_ID.has(trackId)) setTid(trackId)
+        if (TRACK_BY_ID.has(trackId)) {
+          setTid(trackId)
+          setTidChosen(true)
+        }
       },
       pickAnswer: (choice) => {
         const answers = [...quiz.answers]
@@ -169,6 +174,7 @@ export function AppProvider({
       lang,
       theme,
       tid,
+      tidChosen,
       xp,
       badges,
       done,

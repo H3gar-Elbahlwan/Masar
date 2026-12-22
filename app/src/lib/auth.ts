@@ -1,10 +1,12 @@
+import type { MzKey } from './mzText'
 import { supabase } from './supabase'
 import { checkEmail, checkName, checkPassword } from './validators'
 
-export type Result = { ok: true; message?: string } | { ok: false; message: string }
+/** Results carry a text KEY so the page can show it in the chosen language. */
+export type Result = { ok: true; key?: MzKey } | { ok: false; key: MzKey }
 
-const NOT_READY: Result = { ok: false, message: 'الحسابات مش متفعلة دلوقتي. تقدر تتصفح المسارات عادي.' }
-const GENERIC: Result = { ok: false, message: 'حصلت مشكلة، حاول تاني بعد شوية' }
+const NOT_READY: Result = { ok: false, key: 'notReady' }
+const GENERIC: Result = { ok: false, key: 'generic' }
 const origin = () => window.location.origin
 
 // Messages never say whether an email exists, and never repeat server text.
@@ -23,16 +25,15 @@ export async function signUpWithEmail(name: string, email: string, password: str
   const p = checkPassword(password, e.value)
   if (!p.ok) return p
   const { error } = await supabase.auth.signUp({ email: e.value, password: p.value, options: { data: { full_name: n.value }, emailRedirectTo: origin() } })
-  if (error) return GENERIC
-  return { ok: true, message: 'بعتنالك رسالة على الإيميل. افتحها وأكد الحساب عشان تدخل.' }
+  return error ? GENERIC : { ok: true, key: 'signupSent' }
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<Result> {
   if (!supabase) return NOT_READY
   const e = checkEmail(email)
-  if (!e.ok || password.length === 0) return { ok: false, message: 'الإيميل أو الباسورد غلط' }
+  if (!e.ok || password.length === 0) return { ok: false, key: 'badLogin' }
   const { error } = await supabase.auth.signInWithPassword({ email: e.value, password })
-  return error ? { ok: false, message: 'الإيميل أو الباسورد غلط' } : { ok: true }
+  return error ? { ok: false, key: 'badLogin' } : { ok: true }
 }
 
 export async function requestPasswordReset(email: string): Promise<Result> {
@@ -40,7 +41,7 @@ export async function requestPasswordReset(email: string): Promise<Result> {
   const e = checkEmail(email)
   if (!e.ok) return e
   await supabase.auth.resetPasswordForEmail(e.value, { redirectTo: `${origin()}/reset-password` })
-  return { ok: true, message: 'لو الإيميل ده متسجل عندنا، هتوصلك رسالة فيها رابط تغيير الباسورد.' }
+  return { ok: true, key: 'resetSent' }
 }
 
 export async function setNewPassword(password: string): Promise<Result> {
@@ -48,7 +49,7 @@ export async function setNewPassword(password: string): Promise<Result> {
   const p = checkPassword(password)
   if (!p.ok) return p
   const { error } = await supabase.auth.updateUser({ password: p.value })
-  return error ? GENERIC : { ok: true, message: 'اتغير الباسورد' }
+  return error ? GENERIC : { ok: true, key: 'pwChanged' }
 }
 
 export async function updateDisplayName(userId: string, name: string): Promise<Result> {
@@ -56,7 +57,7 @@ export async function updateDisplayName(userId: string, name: string): Promise<R
   const n = checkName(name)
   if (!n.ok) return n
   const { error } = await supabase.from('profiles').update({ display_name: n.value }).eq('id', userId)
-  return error ? GENERIC : { ok: true, message: 'اتحدث الاسم' }
+  return error ? GENERIC : { ok: true, key: 'nameSaved' }
 }
 
 export async function signOut(): Promise<void> {

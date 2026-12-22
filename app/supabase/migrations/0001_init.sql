@@ -73,6 +73,10 @@ grant select on public.profiles to authenticated;
 grant update (display_name) on public.profiles to authenticated;
 grant select, insert, delete on public.card_progress to authenticated;
 grant update (done, lab_done, criterion_met, seconds_spent, last_position) on public.card_progress to authenticated;
+-- supabase-js upsert() sends ON CONFLICT (user_id, card_id) DO UPDATE SET <every payload column>, key columns included.
+-- Postgres checks UPDATE privilege on all of those columns, so the key columns need it too, or the whole statement is refused (403).
+-- The RLS policies still stop anyone from writing, or moving a row to, another user_id.
+grant update (user_id, card_id) on public.card_progress to authenticated;
 revoke execute on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;

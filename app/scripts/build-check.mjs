@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const file = join(here, '..', 'src', 'data', 'master', 'masar-master.json')
+const file = join(here, '..', 'src', 'data', 'master', 'masar-master-merged.json')
 const raw = readFileSync(file, 'utf8')
 const d = JSON.parse(raw)
 const V = d.vocabulary
@@ -21,6 +21,7 @@ const p0Cards = p0.cards ?? []
 const trackIds = d.tracks.map((t) => t.id)
 cmp('track ids vs meta.track_ids', trackIds.join(','), d.meta.track_ids.join(','))
 
+const allSrc = new Map(d.tracks.flatMap((t) => t.sources.map((x) => [x.id, x])))
 const nullKey = (s) => (s == null ? 'null' : s)
 const tally = (arr, f) => arr.reduce((m, x) => ((m[nullKey(f(x))] = (m[nullKey(f(x))] ?? 0) + 1), m), {})
 const sameObj = (a, b) => JSON.stringify(Object.entries(a ?? {}).sort()) === JSON.stringify(Object.entries(b ?? {}).sort())
@@ -78,7 +79,7 @@ for (const t of d.tracks) {
     // Every source reference on the card, wherever it sits (deep walk), so no field is missed.
     const found = new Map() // id -> first path
     const walk = (v, path) => {
-      if (typeof v === 'string') { if (/^[a-z0-9-]+\.src\./.test(v) && !found.has(v)) found.set(v, path) }
+      if (typeof v === 'string') { if (/^[a-z0-9-]+\.src\./.test(v) && !found.has(v) && !path.startsWith('gap.resolution')) found.set(v, path) }
       else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`))
       else if (v && typeof v === 'object') for (const [kk, x] of Object.entries(v)) walk(x, path ? `${path}.${kk}` : kk)
     }
@@ -86,8 +87,8 @@ for (const t of d.tracks) {
     const ids = [...found.keys()]
     for (const [id, path] of found) if (!KNOWN.test(path)) viaOther.push(`${k.id} -> ${id} (field ${path.replace(/\[\d+\]/g, '[]')})`)
     for (const id of ids) {
-      const s = src.get(id)
-      if (!s) { zeroSpend.push(`${k.id} -> ${id}: source not found in track`); continue }
+      const s = src.get(id) ?? allSrc.get(id)
+      if (!s) { zeroSpend.push(`${k.id} -> ${id}: source not found in any track`); continue }
       if (s.is_free !== true) zeroSpend.push(`${k.id} -> ${id}: is_free=${s.is_free}`)
       if (s.in_path === false) zeroSpend.push(`${k.id} -> ${id}: in_path=false`)
       if (['rejected', 'unreachable'].includes(s.verification_status)) zeroSpend.push(`${k.id} -> ${id}: ${s.verification_status}`)

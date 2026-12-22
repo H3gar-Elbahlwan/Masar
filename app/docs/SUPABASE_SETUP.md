@@ -11,7 +11,7 @@
 ## 2. إنشاء الجداول
 1. من القائمة الجانبية افتح **SQL Editor** ثم **New query**.
 2. افتح الملف `supabase/migrations/0001_init.sql` من المشروع، انسخ كل محتواه والصقه، واضغط **Run**.
-3. لازم يظهر نجاح من غير أخطاء. افتح **Table Editor** وتأكد إن فيه `profiles` و`card_progress` و`admin_users`، وإن كل واحد عليه علامة RLS enabled. لو ظهر خطأ، ابعتلي نصه.
+3. لازم يظهر نجاح من غير أخطاء. بعدها نفّذ بنفس الطريقة الملف `supabase/migrations/0002_saved_opportunities.sql` (الفرص المحفوظة). افتح **Table Editor** وتأكد إن فيه `profiles` و`card_progress` و`admin_users` و`saved_opportunities`، وإن كل واحد عليه علامة RLS enabled. لو ظهر خطأ، ابعتلي نصه.
 
 ## 3. مفاتيح الاتصال في `.env`
 1. انسخ `.env.example` باسم `.env` في فولدر المشروع.

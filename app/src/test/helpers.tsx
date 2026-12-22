@@ -1,9 +1,13 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import AppRoutes from '../app/AppRoutes'
 import { AppProvider } from '../state/AppProvider'
+import { getNavigate } from './navigateStore'
+import NavigateProbe from './NavigateProbe'
 import type { Opportunity } from '../types'
+
+const REMOVED_FROM_MENU: Record<string, string> = { Discover: '/discover', اكتشف: '/discover', Radar: '/opportunities', الفرص: '/opportunities' }
 
 export type User = ReturnType<typeof userEvent.setup>
 
@@ -16,6 +20,7 @@ export function renderApp(
   const utils = render(
     <MemoryRouter initialEntries={[route]}>
       <AppProvider now={options.now} opportunities={options.opportunities}>
+        <NavigateProbe />
         <AppRoutes />
       </AppProvider>
     </MemoryRouter>,
@@ -26,7 +31,12 @@ export function renderApp(
 /** Clicks an item of the desktop side navigation by its visible label. */
 export async function clickNav(user: User, container: HTMLElement, label: string | RegExp) {
   const side = container.querySelector('.side') as HTMLElement
-  await user.click(within(side).getByRole('button', { name: label }))
+  const button = within(side).queryByRole('button', { name: label })
+  if (button) return user.click(button)
+  const to = typeof label === 'string' ? REMOVED_FROM_MENU[label] : undefined
+  const navigate = getNavigate()
+  if (!to || !navigate) throw new Error(`No side menu item for ${String(label)}`)
+  await act(async () => navigate(to))
 }
 
 export async function answerQuiz(user: User, container: HTMLElement, choices: number[]) {

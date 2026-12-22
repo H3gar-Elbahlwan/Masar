@@ -19,9 +19,9 @@ const EN = {
   notFoundPath: 'This path does not exist.', notFoundCard: 'This card does not exist.', notFoundModule: 'This module does not exist.',
   prereqs: 'Needs first', open: 'Open', openCard: 'Open card', gapBadge: 'Has a gap',
   sources: 'Sources', role_arabic: 'Arabic primary', role_english: 'English alternative', role_official: 'Official documentation', role_lab: 'Lab resource', role_extra: 'Additional',
-  channel: 'Channel', instructor: 'Instructor', duration: 'Hours', noValue: 'not listed', reupload: 'Re-upload channel',
+  channel: 'Channel', instructor: 'Instructor', duration: 'Hours', reupload: 'Re-upload channel',
   outsideSources: 'Sources outside the path or rejected ({n})', outsideNote: 'Kept here for the record. They are not part of the path.',
-  items: 'Topics',
+  items: 'Lessons covered',
   lab: 'Practical lab', noLab: 'No lab is set for this card in the file.',
   cost: 'Cost inside the path: {n} USD', costEstimate: 'Estimate before you start', costGivesUp: 'The free route gives up', costAfter: 'After the lab', costOptional: 'There is an optional paid variant outside the path', seeOptional: 'See optional and outside the path',
   criterion: 'How you know you are done', assessment: 'Assessment', notSet: 'Not set in the file',
@@ -69,6 +69,9 @@ const EN = {
   tInternship: 'Internship', tScholarship: 'Scholarship', tProgram: 'Program',
   save: 'Save', saved: 'Saved', savedOnly: 'Saved only', officialLink: 'Official page', lastChecked: 'Last checked {d}', stale: 'Last check is old, confirm on the official page', daysLeft: '{n} days left', closedOn: 'Closed on {d}', noDeadline: 'No fixed deadline',
   rShown: '{n} shown', rDropped: '{n} items were hidden because they failed the checks (see the browser console).', savedDevice2: 'Saved items are kept on this device.', savedAccount2: 'Saved items are kept in your account.',
+  searchLabel: 'Search', searchPh: 'Title or organization', fMode: 'Mode', reset: 'Reset filters', details: 'Details', closeDialog: 'Close',
+  detSummary: 'Summary', detRequirements: 'Requirements', detDuration: 'Duration', detLevel: 'Level', detMode: 'Mode', detCity: 'City', detDeadline: 'Deadline', noRequirements: 'No requirements listed', fit: 'Fits your track',
+  lvl_beginner: 'Beginner', lvl_intermediate: 'Intermediate', lvl_advanced: 'Advanced', mode_onsite: 'On site', mode_online: 'Online', mode_hybrid: 'Hybrid',
 }
 
 const AR: typeof EN = {
@@ -89,9 +92,9 @@ const AR: typeof EN = {
   notFoundPath: 'المسار ده مش موجود.', notFoundCard: 'الكارت ده مش موجود.', notFoundModule: 'الوحدة دي مش موجودة.',
   prereqs: 'بتحتاج قبله', open: 'افتح', openCard: 'افتح الكارت', gapBadge: 'فيه فجوة',
   sources: 'المصادر', role_arabic: 'المصدر العربي الأساسي', role_english: 'بديل إنجليزي', role_official: 'التوثيق الرسمي', role_lab: 'مصدر للاب', role_extra: 'إضافي',
-  channel: 'القناة', instructor: 'المحاضر', duration: 'الساعات', noValue: 'غير مسجل', reupload: 'قناة إعادة رفع',
+  channel: 'القناة', instructor: 'المحاضر', duration: 'الساعات', reupload: 'قناة إعادة رفع',
   outsideSources: 'مصادر برا المسار أو مرفوضة ({n})', outsideNote: 'محفوظة هنا للتوثيق. مش جزء من المسار.',
-  items: 'المواضيع',
+  items: 'الحصص المغطاة',
   lab: 'اللاب العملي', noLab: 'مفيش لاب محدد للكارت ده في الملف.',
   cost: 'التكلفة جوه المسار: {n} دولار', costEstimate: 'التقدير قبل ما تبدأ', costGivesUp: 'الطريق المجاني بيتنازل عن', costAfter: 'بعد اللاب', costOptional: 'فيه نسخة مدفوعة اختيارية برا المسار', seeOptional: 'شوف اختياري وبرا المسار',
   criterion: 'تعرف إنك خلصت إمتى', assessment: 'التقييم', notSet: 'مش محدد في الملف',
@@ -139,6 +142,9 @@ const AR: typeof EN = {
   tInternship: 'تدريب', tScholarship: 'منحة', tProgram: 'برنامج',
   save: 'احفظ', saved: 'محفوظة', savedOnly: 'المحفوظة بس', officialLink: 'الصفحة الرسمية', lastChecked: 'آخر فحص {d}', stale: 'آخر فحص قديم، أكد من الصفحة الرسمية', daysLeft: 'فاضل {n} يوم', closedOn: 'اتقفلت يوم {d}', noDeadline: 'من غير موعد ثابت',
   rShown: 'معروض {n}', rDropped: '{n} عنصر اتخفوا لأنهم ما عدّوش الفحوصات (شوف الـconsole).', savedDevice2: 'العناصر المحفوظة بتتحفظ على الجهاز ده.', savedAccount2: 'العناصر المحفوظة بتتحفظ في حسابك.',
+  searchLabel: 'بحث', searchPh: 'العنوان أو الجهة', fMode: 'طريقة الحضور', reset: 'امسح الفلاتر', details: 'التفاصيل', closeDialog: 'اقفل',
+  detSummary: 'ملخص', detRequirements: 'الشروط', detDuration: 'المدة', detLevel: 'المستوى', detMode: 'طريقة الحضور', detCity: 'المدينة', detDeadline: 'الموعد النهائي', noRequirements: 'مفيش شروط مسجلة', fit: 'مناسبة لمسارك',
+  lvl_beginner: 'مبتدئ', lvl_intermediate: 'متوسط', lvl_advanced: 'متقدم', mode_onsite: 'حضوري', mode_online: 'أونلاين', mode_hybrid: 'مدمج',
 }
 
 export type MzKey = keyof typeof EN

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
+import MasarErrorBoundary from '../../components/masar/MasarErrorBoundary'
+import { useMz } from '../../state/useMz'
 import { buildModel, type Model } from '../../data/master/model'
 import { MasterContext } from '../../data/master/masterContext'
 import type { Master } from '../../data/master/types'
@@ -10,10 +12,12 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; mo
 
 /** Loads the master file on demand, then gives every MASAR page the model, the session and the progress. */
 export default function MasarRoot() {
+  const { t } = useMz()
+  const { pathname } = useLocation()
   const [state, setState] = useState<State>({ status: 'loading' })
   useEffect(() => {
     let live = true
-    import('../../data/master/masar-master.json')
+    import('../../data/master/masar-master-merged.json')
       .then((m) => live && setState({ status: 'ready', model: buildModel(m.default as unknown as Master) }))
       .catch(() => live && setState({ status: 'error' }))
     return () => {
@@ -21,9 +25,9 @@ export default function MasarRoot() {
     }
   }, [])
 
-  if (state.status === 'loading') return <div className="wrap" dir="rtl" lang="ar"><p className="mu">بنحمّل المسارات...</p></div>
+  if (state.status === 'loading') return <div className="wrap"><p className="mu">{t('loading')}</p></div>
   if (state.status === 'error')
-    return <div className="wrap" dir="rtl" lang="ar"><div className="pn mz-gap">ما قدرناش نحمّل بيانات المسارات. جرّب تحدّث الصفحة.</div></div>
+    return <div className="wrap"><div className="pn mz-gap">{t('loadError')}</div></div>
 
   const { palette } = state.model.master.rendering
   const vars = {
@@ -37,8 +41,10 @@ export default function MasarRoot() {
     <MasterContext.Provider value={state.model}>
       <AuthProvider>
         <ProgressProvider>
-          <div className="wrap mz" dir="rtl" lang="ar" style={vars}>
-            <Outlet />
+          <div className="wrap mz" style={vars}>
+            <MasarErrorBoundary key={pathname}>
+              <Outlet />
+            </MasarErrorBoundary>
           </div>
         </ProgressProvider>
       </AuthProvider>

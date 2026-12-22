@@ -1,5 +1,5 @@
 {
-  "_readme": "Real opportunities only. Each item needs: id, title, organization, type (internship | scholarship | program), country, tracks (master track ids), deadline (YYYY-MM-DD or null), official_url (https, the organization's own page), last_checked (YYYY-MM-DD, the day a person opened that page). Items that fail these checks are not shown. See docs/RADAR.md.",
+  "_readme": "Real opportunities only; this file is empty on purpose. Required per item: id (lowercase letters, digits, dashes), title, organization, type (internship | scholarship | program), country, tracks (master track ids, may be empty), deadline (YYYY-MM-DD or null for no fixed deadline), official_url (https, the organization's own page), last_checked (YYYY-MM-DD, the day a person opened that page, not in the future), level (beginner | intermediate | advanced), mode (onsite | online | hybrid), requirements (list of short texts, may be empty). Optional: city, duration_text (up to 100 characters), summary (up to 600 characters). Items that fail these checks are not shown. See docs/RADAR.md.",
   "updated": null,
   "items": []
 }

@@ -24,23 +24,21 @@ describe('language switching', () => {
     await clickNav(user, container, 'استكشف')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('استكشف المجالات')
     expect(screen.getAllByText(/^البرمجة · /).length).toBeGreaterThan(0) // category + Arabic description
-    await clickNav(user, container, 'اكتشف')
-    expect(screen.getByText('سؤال 1/6')).toBeInTheDocument()
+    await clickNav(user, container, 'المسارات')
+    expect(await screen.findByRole('heading', { level: 1, name: 'المسارات' })).toBeInTheDocument()
     await clickNav(user, container, 'التجارب')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('تجارب المبتدئين')
     expect(screen.getByText('3 خطوات · حوالي 10 دقيقة')).toBeInTheDocument()
     await clickNav(user, container, 'المسار')
     expect(screen.getByText('قراءة · 20 دقيقة')).toBeInTheDocument()
-    await clickNav(user, container, 'الفرص')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('الفرص')
     await clickNav(user, container, 'لوحتي')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('أهلاً بيك')
+    expect(await screen.findByRole('heading', { level: 1, name: 'لوحتي' })).toBeInTheDocument()
   })
 
   it('keeps the chosen language while navigating between screens', async () => {
     const { user, container } = renderApp('/')
     await user.click(toggle())
-    for (const label of ['استكشف', 'لوحتي', 'المسار', 'الفرص']) {
+    for (const label of ['استكشف', 'المسارات', 'التجارب', 'المسار', 'لوحتي']) {
       await clickNav(user, container, label)
       expect(document.documentElement.dir).toBe('rtl')
     }
@@ -62,7 +60,7 @@ describe('language switching', () => {
     const { user, container } = renderApp('/roadmap/cc')
     await user.click(toggle())
     await clickNav(user, container, 'لوحتي')
-    expect(screen.getByText('ابدأ بالاختبار أو اختار مجال الأول.')).toBeInTheDocument()
+    expect(await screen.findByText(/لسه ما بدأتش أي كارت/)).toBeInTheDocument()
   })
 
   it('translates the quiz, its answers and the track data', async () => {

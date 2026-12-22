@@ -54,6 +54,17 @@ describe('MASAR pages render without errors', () => {
     }
   }, 120_000)
 
+  it.each([
+    ['net.a-5.2', 'https://u.cisco.com/tutorials/ccna-agentic-ai-network-operations-explain-role-select-prompt-28461', '(candidate)'],
+    ['devops.top-08-01-02', 'https://www.youtube.com/playlist?list=PLv_TZxHG2SSrht1Te-WPgtw1vv3o0hqNP', 'Ahmed Zaky'],
+  ])('shows gap candidates that are objects in the master as readable text: %s', (id, url, extra) => {
+    const { container } = render(page(`/cards/${id}`))
+    const text = container.textContent ?? ''
+    expect(text).toContain(url)
+    expect(text).toContain(extra)
+    expect(text).not.toContain('[object Object]')
+  })
+
   it('renders the card page that used to be blank', () => {
     const { container } = render(page('/cards/devops.top-01-01-01'))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Linux basics and command line')

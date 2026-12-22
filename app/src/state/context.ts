@@ -17,6 +17,7 @@ export interface AppValue {
   lang: Lang
   theme: Theme
   tid: string // current track id
+  tidChosen: boolean // true once the student picked a track (tid starts as a default)
   xp: number
   badges: Record<string, true>
   done: Record<string, true> // completed roadmap tasks, key = trackId + stage + task

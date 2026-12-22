@@ -1,11 +1,9 @@
-import { Route, Routes } from 'react-router'
-import Dashboard from '../pages/Dashboard'
+import { Route, Routes, Navigate } from 'react-router'
 import Explore from '../pages/Explore'
 import Home from '../pages/Home'
 import LabPlayer from '../pages/LabPlayer'
 import Labs from '../pages/Labs'
 import NotFound from '../pages/NotFound'
-import Opportunities from '../pages/Opportunities'
 import Quiz from '../pages/Quiz'
 import Results from '../pages/Results'
 import Roadmap from '../pages/Roadmap'
@@ -17,6 +15,7 @@ import ModulePage from '../pages/masar/ModulePage'
 import PathPage from '../pages/masar/PathPage'
 import PathsList from '../pages/masar/PathsList'
 import ProgressPage from '../pages/masar/ProgressPage'
+import RadarPage from '../pages/masar/RadarPage'
 import ResetPasswordPage from '../pages/masar/ResetPasswordPage'
 import Layout from './Layout'
 
@@ -34,14 +33,14 @@ export default function AppRoutes() {
         <Route path="labs/networking" element={<LabPlayer />} />
         <Route path="roadmap" element={<Roadmap />} />
         <Route path="roadmap/:trackId" element={<Roadmap />} />
-        <Route path="opportunities" element={<Opportunities />} />
-        <Route path="dashboard" element={<Dashboard />} />
         <Route element={<MasarRoot />}>
           <Route path="paths" element={<PathsList />} />
           <Route path="paths/:trackId" element={<PathPage />} />
           <Route path="cards/:cardId" element={<CardPage />} />
           <Route path="modules/:moduleId" element={<ModulePage />} />
-          <Route path="progress" element={<ProgressPage />} />
+          <Route path="dashboard" element={<ProgressPage />} />
+          <Route path="opportunities" element={<RadarPage />} />
+          <Route path="progress" element={<Navigate to="/dashboard" replace />} />
           <Route path="account" element={<AccountPage />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
         </Route>
