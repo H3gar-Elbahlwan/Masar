@@ -1,0 +1,5 @@
+{
+  "_readme": "Real opportunities only. Each item needs: id, title, organization, type (internship | scholarship | program), country, tracks (master track ids), deadline (YYYY-MM-DD or null), official_url (https, the organization's own page), last_checked (YYYY-MM-DD, the day a person opened that page). Items that fail these checks are not shown. See docs/RADAR.md.",
+  "updated": null,
+  "items": []
+}

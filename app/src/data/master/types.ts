@@ -5,7 +5,23 @@ export type LevelClass = 'required' | 'background' | 'optional'
 export type IsFree = boolean | 'partial' | 'unknown'
 export type PhaseKey = number | 'prereq' | null
 
+/** Added by the gap patch merge. The original gap text is never changed; this says what the check found. */
+export interface GapResolution {
+  status: 'closed' | 'still_open' | 'note'
+  verification_status: VerificationStatus | null
+  narrowed?: boolean
+  closure_kind?: string
+  source_ids: string[]
+  evidence: string | null
+  remaining: string | null
+  note: string | null
+  candidates_not_added: string[]
+  checked_at: string
+  patch: string
+}
+
 export interface Gap {
+  resolution?: GapResolution
   present: boolean
   arabic_source_missing?: boolean
   texts: string[]
@@ -13,6 +29,14 @@ export interface Gap {
 }
 
 /** Item shape differs by track. Read `coverage`, never the legacy `status`. */
+export interface EpisodeRange {
+  source_id?: string
+  position?: string
+  first_title?: string
+  first_url?: string
+  [k: string]: unknown
+}
+
 export interface ArabicItem {
   source_id?: string
   lessons?: string | null
@@ -20,7 +44,7 @@ export interface ArabicItem {
   topic_ar?: string | null
   topic_en?: string | null
   note_ar?: string | null
-  episodes?: string | null
+  episodes?: string | EpisodeRange[] | null
   coverage?: 'full' | 'partial' | 'none' | null
 }
 
@@ -75,7 +99,8 @@ export interface Source {
   last_verified_at?: string | null
   is_free: IsFree
   in_path: boolean
-  channel: string | null
+  /** a string, or {name, handle, note} for 43 sources in the file */
+  channel: string | { name?: string | null; handle?: string | null; note?: string | null } | null
   instructor: string | null
   publisher: string | null
   is_reupload_channel: boolean
@@ -108,6 +133,7 @@ export interface TrackGap {
   texts: string[]
   arabic_source_missing?: boolean
   derived?: boolean
+  resolution?: GapResolution
   [k: string]: unknown
 }
 
