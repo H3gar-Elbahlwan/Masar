@@ -1,8 +1,8 @@
 # BUILD_REPORT
 
 Master: MASAR master model v2, built_on 2026-12-03
-Platform totals: tracks=19, track cards=477, phase_0 cards=7, sources=821, track gaps=218, projects=62, optional=87, shared modules=7
-counts block: {"phase_0":{"cards":7,"references":4},"total_cards":484,"total_sources":821,"shared_modules":7,"tracks_total":19,"tracks_built":19,"tracks_pending":[],"total_optional_outside_path":87,"total_gaps":218,"total_projects":62}
+Platform totals: tracks=19, track cards=477, phase_0 cards=7, sources=658, track gaps=218, projects=62, optional=87, shared modules=7
+counts block: {"phase_0":{"cards":7,"references":4},"total_cards":484,"total_sources":658,"shared_modules":7,"tracks_total":19,"tracks_built":19,"tracks_pending":[],"total_optional_outside_path":87,"total_gaps":218,"total_projects":62}
 
 ## Differences vs counts
 - none
@@ -25,8 +25,6 @@ Tracks that keep card gaps on the card only (mg, web, data, swdev, dm, mobile) a
 ## Zero-spend / source problems inside phases (data issues)
 - cloud.p7-02 -> cloud.src.moe: unreachable
 - devops.top-01-01-02 -> devops.src.res-gnu-bash: unreachable
-- pentest.p7-05 -> pentest.src.me-ceh: in_path=false
-- pentest.p7-05 -> pentest.src.me-ceh: rejected
 - swdev.p6-01 -> swdev.src.mh-2: in_path=false
 - gd.p2 -> gd.src.gd-3: in_path=false
 - gd.p3 -> gd.src.gd-7: in_path=false
@@ -80,4 +78,4 @@ Tracks that keep card gaps on the card only (mg, web, data, swdev, dm, mobile) a
 - assessment: 178 cards
 - completion_criterion: 132 cards
 
-## Em dash characters inside the master file: 2 (UI strips none silently; see STATE.md)
+## Em dash characters inside the master file: 0 (UI strips none silently; see STATE.md)

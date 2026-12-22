@@ -9,8 +9,6 @@ export interface Model {
   modules: Map<string, SharedModule>
   /** card id of a shared_reference card -> the module it points to */
   refToModule: Map<string, string>
-  /** every source of every track by id (a card may list a source owned by another track) */
-  sources: Map<string, Source>
 }
 
 export function buildModel(master: Master): Model {
@@ -22,9 +20,7 @@ export function buildModel(master: Master): Model {
   const refToModule = new Map<string, string>()
   for (const m of master.registry.shared_modules)
     for (const id of Object.values(m.referenced_by_cards ?? {})) refToModule.set(id, m.id)
-  const sources = new Map<string, Source>()
-  for (const t of master.tracks) for (const s of t.sources) sources.set(s.id, s)
-  return { master, tracks, cards, modules, refToModule, sources }
+  return { master, tracks, cards, modules, refToModule }
 }
 
 /** Module id of the shared Phase 0 a track points to (owner track uses `owns`), or null. */
@@ -65,82 +61,27 @@ export function cardSourceIds(c: Card): string[] {
   ].filter((id, i, a) => a.indexOf(id) === i)
 }
 
-/** Only in_path = false keeps a source out of a phase. Unreachable sources stay visible with their badge. */
-export function isOutsidePath(s: Source): boolean {
-  return s.in_path === false
+export function isShownInPhase(s: Source): boolean {
+  return s.is_free === true && s.in_path !== false && s.verification_status !== 'rejected' && s.verification_status !== 'unreachable'
 }
 
 export interface ResolvedSources {
   shown: Source[]
-  /** Referenced by the card but marked in_path = false: not shown as a path source, the card gets a note. */
-  outsidePath: Source[]
-  /** Ids the card mentions that do not exist in the track's sources (a data problem, reported not hidden). */
-  missing: string[]
+  /** Referenced by the card but not allowed inside a phase. Kept for the report, never rendered as content. */
+  excluded: { source: Source | null; id: string; reason: string }[]
 }
 
-export function resolveSources(t: Track | undefined, ids: string[], all?: ReadonlyMap<string, Source>): ResolvedSources {
-  const byId = new Map((t?.sources ?? []).map((s) => [s.id, s]))
-  const out: ResolvedSources = { shown: [], outsidePath: [], missing: [] }
+export function resolveSources(t: Track, ids: string[]): ResolvedSources {
+  const byId = new Map(t.sources.map((s) => [s.id, s]))
+  const shown: Source[] = []
+  const excluded: ResolvedSources['excluded'] = []
   for (const id of ids) {
-    const s = byId.get(id) ?? all?.get(id)
-    if (!s) out.missing.push(id)
-    else if (isOutsidePath(s)) out.outsidePath.push(s)
-    else out.shown.push(s)
+    const s = byId.get(id) ?? null
+    if (!s) excluded.push({ source: null, id, reason: 'not found in track sources' })
+    else if (isShownInPhase(s)) shown.push(s)
+    else excluded.push({ source: s, id, reason: s.in_path === false ? 'in_path=false' : s.is_free !== true ? `is_free=${String(s.is_free)}` : s.verification_status })
   }
-  return out
-}
-
-const clean = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null)
-type L = 'ar' | 'en'
-/** Arabic page: Arabic title, else English. English page: English title, else Arabic. Master text is never translated. */
-export const displayTitle = (c: Pick<Card, 'id' | 'title_ar' | 'title_en'>, lang: L = 'ar') =>
-  (lang === 'ar' ? clean(c.title_ar) ?? clean(c.title_en) : clean(c.title_en) ?? clean(c.title_ar)) ?? c.id
-export const displayPhaseName = (p: Pick<Phase, 'id' | 'name_ar' | 'name_en'>, lang: L = 'ar') =>
-  (lang === 'ar' ? clean(p.name_ar) ?? clean(p.name_en) : clean(p.name_en) ?? clean(p.name_ar)) ?? p.id
-export const displayTrackName = (t: Pick<Track, 'id' | 'name_ar' | 'name_en'>, lang: L = 'ar') =>
-  (lang === 'ar' ? clean(t.name_ar) ?? clean(t.name_en) : clean(t.name_en) ?? clean(t.name_ar)) ?? t.id
-
-/** Channel is a string for most sources and an object {name, handle, note} for some. Always returns text or null. */
-export function channelName(s: Pick<Source, 'channel'>): string | null {
-  const c = s.channel
-  if (c == null) return null
-  if (typeof c === 'string') return clean(c)
-  return clean(c.name) ?? clean(c.handle)
-}
-
-/** Cards of a phase that count for progress, with shared references replaced by their module cards. */
-export function phaseCardIds(m: Model, ph: Phase): string[] {
-  const ids: string[] = []
-  for (const id of ph.card_ids) {
-    const c = m.cards.get(id)
-    if (!c) continue
-    if (c.kind === 'shared_reference') ids.push(...(m.modules.get(c.shared_module ?? m.refToModule.get(id) ?? '')?.content_card_ids ?? []))
-    else ids.push(id)
-  }
-  return [...new Set(ids)]
-}
-
-export function phasePercent(m: Model, ph: Phase, completed: ReadonlySet<string>): number {
-  const ids = phaseCardIds(m, ph)
-  return ids.length ? Math.round((ids.filter((id) => completed.has(id)).length / ids.length) * 100) : 0
-}
-
-/** First card the student has not finished, in reading order (Phase 0 module first). */
-export function nextCard(m: Model, trackId: string, completed: ReadonlySet<string>): string | null {
-  const t = m.tracks.get(trackId)
-  if (!t) return null
-  const p0 = m.modules.get(phase0ModuleId(t) ?? '')
-  for (const id of p0?.content_card_ids ?? []) if (!completed.has(id)) return id
-  for (const ph of orderedPhases(t))
-    for (const id of ph.card_ids) {
-      const c = m.cards.get(id)
-      if (!c) continue
-      if (c.kind === 'shared_reference') {
-        const mod = m.modules.get(c.shared_module ?? m.refToModule.get(id) ?? '')
-        for (const cid of mod?.content_card_ids ?? []) if (!completed.has(cid)) return cid
-      } else if (!completed.has(id)) return id
-    }
-  return null
+  return { shown, excluded }
 }
 
 export interface Progress {

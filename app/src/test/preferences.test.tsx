@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { renderApp } from './helpers'
+import { clickNav, renderApp } from './helpers'
 
 const langButton = () => screen.getByRole('button', { name: /^(ع|EN)$/ })
 
@@ -9,10 +9,10 @@ describe('display preferences', () => {
     const first = renderApp('/explore')
     await first.user.click(langButton())
     first.unmount() // the page is closed...
-    renderApp('/explore') // ...and opened again (a new visit, e.g. a direct link)
+    renderApp('/dashboard') // ...and opened again (a new visit, e.g. a direct link)
     expect(document.documentElement.lang).toBe('ar')
     expect(document.documentElement.dir).toBe('rtl')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('استكشف المجالات')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('أهلاً بيك')
   })
 
   it('remembers the theme', async () => {
@@ -43,13 +43,15 @@ describe('display preferences', () => {
     expect(document.documentElement.lang).toBe('ar') // still switches, just not remembered
   })
 
-  it('stores only preferences: roadmap progress is not remembered (guest mode)', async () => {
+  it('stores only preferences: progress and XP are not remembered (guest mode)', async () => {
     const first = renderApp('/roadmap/net')
     await first.user.click(screen.getAllByRole('checkbox')[0])
     expect(screen.getByText('1/6')).toBeInTheDocument()
     expect(Object.keys(window.localStorage).sort()).toEqual(['masar.lang', 'masar.theme'])
     first.unmount()
-    renderApp('/roadmap/net')
+    const second = renderApp('/roadmap/net')
     expect(screen.getByText('0/6')).toBeInTheDocument()
+    await clickNav(second.user, second.container, 'Dashboard')
+    expect(second.container.querySelector('.pn b')).toHaveTextContent('0 XP')
   })
 })

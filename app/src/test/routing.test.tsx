@@ -41,6 +41,14 @@ describe('routing: direct navigation works for every route', () => {
       '/roadmap/web',
       () => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Web Development'),
     ],
+    [
+      '/opportunities',
+      () => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Radar'),
+    ],
+    [
+      '/dashboard',
+      () => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome'),
+    ],
   ]
   it.each(routes)('%s', (route, check) => {
     renderApp(route)
@@ -111,6 +119,8 @@ describe('no fake interactions', () => {
       '/discover',
       '/labs',
       '/roadmap',
+      '/opportunities',
+      '/dashboard',
     ]
     for (const route of routes) {
       const { container, unmount } = renderApp(route)
@@ -122,7 +132,7 @@ describe('no fake interactions', () => {
   })
 
   it('has no external links anywhere (nothing fabricated)', () => {
-    for (const route of ['/', '/explore', '/roadmap']) {
+    for (const route of ['/', '/explore', '/roadmap', '/opportunities', '/dashboard']) {
       const { container, unmount } = renderApp(route)
       expect(container.querySelectorAll('a[href]')).toHaveLength(0)
       unmount()

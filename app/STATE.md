@@ -1,6 +1,6 @@
 # STATE.md (M3)
 
-Last updated: gap patch merge, Radar, Dashboard. Nothing was run through npm in my environment; see the last "Checks" section.
+Last updated: end of Stage 2.
 
 ## Stage 1: master data layer. DONE
 
@@ -18,14 +18,14 @@ Build check result: 19 tracks, 477 track cards + 7 phase_0 cards = 484, 658 sour
 
 ## Decisions taken (not in the file)
 1. Card gap box reads `card.gap` only. Phase/track gap boxes read `tracks[].gaps[]` with scope not `card`. Never merged or derived. `counts.gaps` is shown as "gap records", never as a count of cards with a gap. (Your decision.)
-2. (revised by Hajar) Only `in_path = false` keeps a source out of a phase: the card shows one note "مصدر برا المسار" with the source title and no link, and no gap is invented. `unreachable` sources stay visible with the unreachable badge (cloud.src.moe on cloud.p7-02, devops.src.res-gnu-bash on devops.top-01-01-02). Result in the data: 11 outside-path references, 2 unreachable shown. Missing Arabic title shows `title_en`.
+2. Sources a card references but that fail zero-spend (`in_path=false`, `is_free` not true, `rejected`, `unreachable`) are filtered out of the phase display by `resolveSources`. They are not replaced or hidden silently: the card keeps its gap box, and the 13 cases are listed in BUILD_REPORT. Needs your review.
 3. Progress for a track = own cards + Phase 0 module cards + cards of every `shared_reference` module. Stored once at the owner, so finishing a module shows done in every track using it. Cards with `estimated_hours` null are counted in cards, excluded from hours, and reported as `hoursUnknown`.
 4. Phase 0 is attached to a track through `phase_0_reference` (`shared_module`, or `owns` for net). Not duplicated per track.
 
 ## Findings to report (also in docs/BUILD_REPORT.md)
 - `cloud.p0-04-lab`: `gap.present = true`, no row in `tracks[].gaps`. Not edited.
 - 6 cards with `verification_status` null: cloud.p0-01, cloud.p0-04, devops.top-02-01-01, pentest.p0-01, pentest.p0-05, swdev.p4-01. Shown with no badge.
-- Sources: 11 references with `in_path=false` (swdev.p6-01, gd.p2, gd.p3, gd.p4, dm.p1-01, dm.p3-06 x2, mg.p4-05, web.p4-01, web.p9-04, ai.p5-01) and 2 unreachable shown with a badge. See BUILD_REPORT.
+- 13 phase source references that break zero-spend: 2 unreachable (cloud.p7-02, devops.top-01-01-02) and 11 `in_path=false` (swdev, gd x3, dm x3, mg, web x2, ai). See BUILD_REPORT.
 - Missing fields: `title_ar` null on 124 cards, `estimated_hours` null on 287, `assessment` on 178, `completion_criterion` on 132.
 
 ## Stage 2: Supabase backend. DONE (written, NOT run against a real project)
@@ -45,73 +45,7 @@ NOT verified: the SQL was never executed; `auth.ts`, `supabase.ts`, `progressRep
 7. Admin tooling is not built; only the locked table and function exist so a later stage can check admin on the server.
 8. No client-side rate limiting was invented; login attempt limits are Supabase Auth settings (step 6 in SUPABASE_SETUP).
 
-## Stage 3: platform UI. WRITTEN
-New routes under the existing shell (M2 pages and routes untouched): `/paths`, `/paths/:trackId`, `/cards/:cardId`, `/modules/:moduleId`, `/progress`, `/account`, `/reset-password`. Three small links added to the top bar (المسارات, تقدمي, حسابي). New pages are Arabic RTL only (the M2 language toggle does not translate them). The master JSON is loaded lazily on those routes only.
-- Track page: progress, resume button, shared Phase 0 block, phases in order, phase gaps and track gaps from `tracks[].gaps[]`, projects, "اختياري وبرا المسار", rejected sources and claims audit (collapsed).
-- Card page: full anatomy from `rendering.card_anatomy` (level band, prerequisites, hours or "not set in the file", Arabic sources with coverage, English, official, lab, additional resources, lab + cost block, completion criterion, assessment, verification badge only when the file has a status, gap box only when `card.gap.present`).
-- Shared module page: owner, used-by tracks, content cards. `shared_reference` cards link to the module.
-- Colours come from `rendering.palette` in the file (CSS variables set in MasarRoot).
-
-## Stage 4: accounts and progress. WRITTEN
-- Works without Supabase: browsing needs no account; with no keys, progress is kept in this browser (`localStorage`, validated on read).
-- With keys: login, sign-up, Google, forgot password, reset page, name edit, sign out; progress per card (done, lab done, criterion met) saved to `card_progress`. On first sign-in the device copy is merged into the account once, then removed. Signing out does not copy account data to the device.
-- Banner at the first finished card when signed out: save on all devices (links to /account). Dashboard `/progress`: greeting by name, per-track progress and hours, next card.
-
-## Stage 5: lab safety + report. WRITTEN
-- Safety screen (`LabGate`) before the lab text of every attack lab, every time the lab is opened, with a required checkbox; nothing is remembered. The master has no field that marks attack labs, so the rule is a platform decision (decision 9): every `pentest` card with a lab (48 cards) plus any other card whose lab text matches attack keywords (`labSafety.ts`). Matches outside pentest: 0 right now. Please review the keyword list.
-- BUILD_REPORT regenerated. Totals match `counts` (0 differences).
-
-## More decisions
-9. Attack-lab detection as above.
-10. A completed `shared_reference` is never stored; the owner module's cards are.
-11. Progress write is refused while account progress is still loading, so it cannot overwrite it.
-12. Cards with no `assessment` or `completion_criterion` show "مش محدد في الملف" (not hidden).
-
-## Checks run in my environment (no network, `node_modules` absent)
-- PASSED: `node scripts/build-check.mjs` (0 differences vs counts), `node --experimental-strip-types scripts/model-smoke.mjs`, `scripts/validators-smoke.mjs` (includes device-copy parsing and first-sign-in merge), `node scripts/secret-scan.mjs` (clean).
-- PASSED with hand-written stubs only: strict `tsc` (noUnusedLocals, erasableSyntaxOnly, verbatimModuleSyntax) over all new `.ts/.tsx` files. The stubs for react, react-router and supabase-js are mine, so this is NOT a real typecheck.
-- NOT RUN: `npm run typecheck`, `npm run build`, `npm run lint`, `npm test` (vitest), `npm audit`. NOT run: the app in a browser, Supabase SQL, Google login, the RLS tests. No UI tests were written. Nothing about the UI should be considered working until you run it.
-- Em dash: none in the files I wrote or in the master. The old M2 files in `docs/` and two pages (`Labs.tsx`, `Opportunities.tsx`) still contain em dashes from M2; not touched.
-
-## Open items for Hajar
-- Run `npm install && npm run typecheck && npm run build && npm run lint && npm test` and send me errors.
-- `npm audit` (critical): not run here. Use `npm audit --omit=dev` and `npm ls <package>` to see if it is in `dependencies` or `devDependencies`; no `--force`.
-- Run the SQL and the manual tests in `docs/SUPABASE_SETUP.md`.
-- Review: the out-of-path and unreachable display, the attack-lab keyword list, and whether M3 pages need an English version.
-
-## Not done
-- English text for the new pages; admin tools; XP and badges from M2 are not connected to the new progress; opportunity pages are untouched.
-
-
-## UI polish round (this round)
-Done in code:
-1. Language and navigation: one side menu (Home, Explore, Paths, Labs, Roadmap, Dashboard), English by default, bottom menu on mobile (Home, Explore, Paths, Roadmap, Dashboard). The MASAR pages no longer force RTL: they follow the language in the top bar (html lang/dir), and all their text comes from `src/lib/mzText.ts` in English and Arabic (auth and validation messages are text keys, translated by the page). Master text is shown as written with `dir="auto"` so English punctuation stays correct inside RTL. Missing `title_ar` shows `title_en` on the Arabic page. Top bar: theme, language, profile icon (to /account). Discover and Radar left the menu (routes still work).
-2. Home: "Start in 3 steps" (choose a path, start the first card, create an account).
-3. Path page: name, one sentence built from the file's own numbers, progress bar (empty at 0, no fill), big "Start here" / "Continue" button, sticky phase index, phases as accordions (first open), phase heading = number, title, percent (bdi so direction cannot scramble them), one vertical roadmap line with fixed-height equal-spaced nodes, card row = title, hours, level, verification badge, open button.
-4. Sources in a card: rows with name, channel, instructor, hours (from `duration_minutes_verified`), badge, Open button; primary first, then English, official, lab, additional. Sources with `in_path = false` or rejected sit in a closed section on the card. `unreachable` shows its badge in the main list.
-5. Gaps: one line "Gaps in this path (N)" that opens the list (N = rows of `tracks[].gaps` that are not card scope); card gaps only inside the card from `card.gap`. Dark-theme colours, no pink background.
-6. Crash: cause found in the data. 43 sources have `channel` as an object `{name, handle, note}` instead of text, React cannot render an object, so any card that lists one (devops.top-01-01-01 does) gave a blank screen. Fixed with `channelName()`; `episodes` (a list of objects in 104 items) is also formatted now instead of printed as an object. Error boundary added (path pages and the whole app shell) with a message in the chosen language and links back. Every external link: `target="_blank" rel="noopener noreferrer"`, href exactly the master URL.
-7. Tests written: `src/test/masar-pages.test.tsx` renders all cards, the previously blank card, the path page and first card of all 19 paths, the gaps line, the 3-item top bar and six menu items, and the language switch (LTR to RTL and back). `src/test/helpers.tsx`: `clickNav` can still reach Discover and Radar for the old M2 tests.
-
-Decisions: (13) the nav "Dashboard" still opens the M2 dashboard (`/dashboard`); the real progress page `/progress` is reachable from the account page and the Paths page flow, and the two should be merged: your call. (14) "Phase" shown as the phase number, or "Prereq" for the prerequisite phase. (15) Hours on a source come from `duration_minutes_verified` only; when it is null the row says "not listed". (16) The master has no description field for a path, so the one-line summary is built from counts and hours in the file, not written text.
-
-Checks run in my environment (no network, no node_modules):
-- PASSED: build-check (0 differences vs counts), model and validators smoke tests, secret scan, no em dash in the files I wrote, no hard-coded Arabic left in the page and component files (all in `mzText.ts`).
-- PASSED against my own stubs only: strict `tsc` on the new and changed `.ts/.tsx` (not a real typecheck).
-- NOT RUN: `npm run typecheck`, `npm run build`, `npm test` (including the new tests and the M2 tests), `npm run lint`. The blank-page fix was found by reading the data and the code and checking every card's fields in a script, not by opening a browser. Nothing here counts as "works" until you run the four commands.
-- Likely to need your attention when you run the tests: M2 tests that look for the old nav items (Discover, Radar) were adapted through `clickNav`; the layout test counts and the old top-bar buttons were not re-checked.
-
-
-## Round: gap merge, Radar, Dashboard (latest)
-Done:
-- Merge: `scripts/merge-gap-patches.mjs` produced `masar-master-merged.json` (now the file the app loads: `src/data/master/masar-master-merged.json`; the original `masar-master.json` is kept as the merge input) and `masar-merge-report.md`. 218 gap records got a `resolution` (110 closed, 93 still open, 15 notes). The original gap texts and `gap.present` are unchanged. 0 original sources changed or lost; only these card fields differ from the original: additional_resources, arabic_primary, english_alternative, gap, status_basis, verification_status. Partial stays partial (badge on sources and on the resolution). Verified vs partial counts are in the report. Unverified candidate sources found by a patch were added with `in_path = false`, not attached to the card, and do not lower its status. Arabic coverage was set only from none to the patch's rating, default `not_rated`, never higher. Card verification can only go down. No title_ar written, no course or source of mine. 29 suspicious YouTube ids (all 13 characters) are listed in the report and untouched. I could not prove the master I used is the exact file the patches name (hash does not reproduce); 0 of 218 records were unmapped and the track-level keys were checked against the gap text.
-- Radar: real page `/opportunities` (filters track, country, type, deadline; save; saved per user in `saved_opportunities` with RLS, device copy when signed out). The project contained NO real opportunities (the M2 sample data was invented), so the seed `src/data/radar/opportunities.seed.json` is EMPTY and the page shows an honest empty state. Validation refuses anything without an official https link, a valid deadline or null, known tracks and a `last_checked` date. Update process: docs/RADAR.md.
-- Dashboard: `/dashboard` is now the MASAR progress page; `/progress` redirects to it; old M2 `Dashboard.tsx`, the sample `Opportunities.tsx` and `dashboard.test.tsx` were deleted. M2 XP, achievements and progress ring no longer have a screen (their state code is still in AppProvider and `ProgressRing.tsx` is unused: dead code to clean up). `progress.test`, `routing.test`, `preferences.test` were updated.
-- Lab (item 5): NOT built. "RIAC" does not appear anywhere in the project files or the conversation. See the options given to Hajar; waiting for the choice. No lab tables were added.
-
-Checks (this round): PASSED: model-smoke, validators-smoke, radar-smoke (0 items), build-check against the merged file, secret-scan, Radar rules exercised in node. PASSED against my own stubs only: strict tsc on new TS and TSX. NOT RUN: `npm run typecheck`, `build`, `lint`, `test` (the new and updated tests are written but never executed). No browser run.
-
-Backend (item 7), plainly:
-- Written for Supabase, never executed on a real project: Auth (Google and email), tables `profiles`, `card_progress`, `admin_users` (0001) and `saved_opportunities` (0002), RLS, a trigger that creates the profile.
-- NOT on Supabase: the master content (a JSON file in the app bundle), Radar items (seed JSON), the M2 lab and quiz (local), XP and achievements (local, not saved), admin tools, hosting (not decided).
-- Edge Functions: not needed now. The Radar reads a bundled file and saving is plain RLS. They would make sense only for scheduled link and deadline checks that flag items for a person, or email reminders. Awarding lab progress once or hiding lab answer keys needs a SQL function (RPC), not an Edge Function.
+## Remaining
+- Stage 3: RTL UI for tracks, phases, cards (card anatomy, palette tokens from the file, badges, gap/cost boxes), track page, shared module pages, "اختياري وبرا المسار", rejected sources, claims audit.
+- Stage 4: login/signup/reset screens wired to `auth.ts`, progress save and sync, dashboard, account prompt at the first value moment.
+- Stage 5: security screen before each attack lab, final BUILD_REPORT and final report.

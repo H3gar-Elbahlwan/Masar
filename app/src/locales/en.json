@@ -70,7 +70,5 @@
   "themeToggle": "Toggle light/dark theme",
   "routeAlt": "Learning path graphic",
   "dl0": "Last day",
-  "daysLeft": "{{count}} days left",
-  "paths": "Paths",
-  "profile": "Profile"
+  "daysLeft": "{{count}} days left"
 }
