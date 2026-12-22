@@ -1,0 +1,74 @@
+@startuml sequence-radar
+' MASAR - the opportunities radar: the list, the details dialog, saving.
+' Source: app/src/pages/masar/RadarPage.tsx, app/src/lib/radar.ts, app/src/lib/opportunitiesRepo.ts,
+'         app/src/state/opportunitiesContext.ts, app/src/state/useSaved.ts,
+'         app/src/components/masar/OpportunityDetails.tsx, app/supabase/migrations/0003_opportunities.sql
+autonumber
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+
+actor "Student" as Student
+participant "RadarView\nRadarPage.tsx" as View
+participant "OpportunityDetails.tsx" as Dialog
+participant "rules\nradar.ts" as Rules
+participant "useOpportunityItems\nopportunitiesContext.ts" as Items
+participant "store\nopportunitiesRepo.ts" as Store
+database "Supabase\nopportunities" as DB
+participant "useSaved\nuseSaved.ts" as Saved
+database "Supabase\nsaved_opportunities" as SavedDB
+
+Student -> View : open /opportunities
+View -> Items : useOpportunityItems()
+Items -> Store : list()
+Store -> DB : select columns, order by deadline
+DB --> Store : rows
+Store --> Items : raw rows
+Items --> View : status = ready, items
+
+View -> Rules : validateOpportunities(items, masterTrackIds, today)
+activate Rules
+Rules -> Rules : checkOpportunity per row:\nhttps, tracks, dates,\nno future last_checked, dup id
+Rules --> View : valid items + one reason per hidden row
+deactivate Rules
+View -> View : console.warn the hidden rows
+
+View -> Rules : knownTrack(tid, tidChosen, quizTop)
+Rules --> View : the track the student is on, or empty
+View -> Rules : filterOpportunities(valid, filters, saved, today, fit)
+Rules --> View : sorted list, fit first then nearest deadline
+
+View -> Student : cards with deadline state\nand the stale flag
+Student -> View : change a filter
+View -> Rules : filterOpportunities(...)
+Rules --> View : new list
+
+Student -> Dialog : click Details
+Dialog -> Dialog : focus moves into the dialog,\nbody scroll locked
+Dialog --> Student : every field, official link, Close
+
+Student -> View : click Save
+View -> Saved : toggle(id)
+Saved -> Saved : optimistic set, then the write
+opt signed in and a Supabase client exists
+  Saved -> SavedDB : upsert or delete own row
+  SavedDB --> Saved : ok, or error -> the page shows a sync alert
+else signed out
+  Saved -> Saved : localStorage masar.saved.v1
+end
+Saved --> View : the new saved set
+View -> Student : the card shows Saved (aria-pressed)
+
+note over Rules
+  Nothing is repaired or guessed: a row that fails any
+  rule is dropped from the list, never shown with a
+  warning badge.
+end note
+
+note over View, DB
+  The page never talks to Supabase directly. It reads
+  through the OpportunitiesStore interface, which
+  MasarRoot fills with supabaseStore(client).
+end note
+
+@enduml

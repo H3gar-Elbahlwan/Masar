@@ -1,0 +1,74 @@
+@startuml use-case
+' MASAR - use case diagram. Each use case names the file that implements it.
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam defaultFontSize 12
+skinparam nodesep 15
+skinparam ranksep 25
+
+actor "Guest" as Guest
+actor "Student" as Student
+actor "Admin" as Admin
+
+' A student is a guest who signed in. An admin is a student with a row in public.admin_users (0001_init.sql).
+Guest <|-- Student
+Student <|-- Admin
+
+rectangle "MASAR" {
+  usecase "Sign up" as UC_SIGNUP <<auth.ts>>
+  usecase "Sign in" as UC_SIGNIN <<auth.ts>>
+  usecase "Reset password" as UC_RESET <<ResetPasswordPage.tsx>>
+  usecase "Take the Passion test\n(12 items)" as UC_TEST <<Quiz.tsx>>
+  usecase "Narrow the three to one\n(2, 4 or 6 questions)" as UC_NARROW <<Stage2.tsx>>
+  usecase "See the result\n(6 shares + top 3, or one)" as UC_RESULT <<Results.tsx>>
+  usecase "Browse the 19 tracks" as UC_BROWSE <<Explore.tsx>>
+  usecase "Open a track profile" as UC_TRACK <<TrackDetail.tsx>>
+  usecase "Open a track roadmap" as UC_ROADMAP <<PathPage.tsx>>
+  usecase "See my progress" as UC_PROGRESS <<ProgressPage.tsx>>
+  usecase "Open the opportunities radar" as UC_RADAR <<RadarPage.tsx>>
+  usecase "Save an opportunity" as UC_SAVE <<useSaved.ts>>
+  usecase "Toggle language" as UC_LANG <<i18n.ts>>
+  usecase "Manage opportunities\n(add / edit / delete)" as UC_ADMIN <<AdminOpportunitiesPage.tsx>>
+  usecase "Delete account" as UC_DELETE <<accountDelete.ts>>
+}
+
+Guest --> UC_SIGNUP
+Guest --> UC_SIGNIN
+Guest --> UC_RESET
+Guest --> UC_TEST
+Guest --> UC_BROWSE
+Guest --> UC_LANG
+
+Student --> UC_RESULT
+Student --> UC_TRACK
+Student --> UC_ROADMAP
+Student --> UC_PROGRESS
+Student --> UC_RADAR
+Student --> UC_SAVE
+Student --> UC_DELETE
+
+Admin --> UC_ADMIN
+
+' Stage 1 always ends on the result page: the last answer scores and navigates there (Quiz.tsx).
+UC_TEST ..> UC_RESULT : <<include>>
+' Stage 2 is offered on the result page and can be declined, so it extends that page rather than
+' being included by it (Results.tsx, Stage2.tsx: "Stop here and keep my three").
+UC_NARROW ..> UC_RESULT : <<extend>>
+' Both flows act only on the caller own rows through auth.uid(), so a session is always part of them
+' (accountDelete.ts, AdminOpportunitiesPage.tsx + is_admin()).
+UC_DELETE ..> UC_SIGNIN : <<include>>
+UC_ADMIN ..> UC_SIGNIN : <<include>>
+
+legend bottom
+  Stage 1 is the 12 interest items of app/src/data/bank.ts (read through app/src/data/content.ts).
+  Stage 2 serves only the families the top three span: one family gives 2 questions, two give 4, three give 6
+  (app/src/lib/stage2.ts:stage2QuestionsFor). Every stage-2 choice credits exactly one of the three tracks.
+  The narrowing is never forced: the result page offers it and "Keep my three" leaves the result unchanged,
+  which is why it is drawn as an extend. Change that one line to <<include>> only if the course wants it compulsory.
+  Browsing, the test and the radar are open to a guest; an account is needed to save to the account, for the
+  admin screen and for deleting.
+endlegend
+
+@enduml

@@ -1,0 +1,130 @@
+@startuml class-domain
+' MASAR - domain class diagram of the implemented system.
+' Attributes and multiplicities are read from app/src/types.ts, app/src/data/master/types.ts,
+' app/src/lib/stage2.ts, app/src/lib/recommend.ts and app/supabase/migrations/*.sql.
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam nodesep 28
+skinparam ranksep 32
+hide circle
+hide empty members
+
+package "In-app catalog (bundled JSON, no database table)" {
+  class Category {
+    id : string
+    n : Bi
+  }
+
+  class Track {
+    id : string
+    slug : string
+    cat : string
+    n : Bi
+    c : number
+    wk : number
+    df : 0, 1 or 2
+    sk : string[]
+    v : number[6]
+  }
+
+  class Card {
+    id : string
+    track : string
+    kind : card or shared_reference
+    phase : number, prereq or null
+    estimated_hours : number or null
+    shared_module : string or null
+    verification_status : verified, partial, candidate, rejected or unreachable
+  }
+
+  class Module {
+    id : string
+    title : string
+    owner_track : string
+    content_card_ids : string[]
+    used_by : string[]
+  }
+}
+
+package "Supabase public schema" {
+  class User <<table profiles>> {
+    id : uuid <<PK>>
+    display_name : text
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+
+  class Result <<table quiz_results>> {
+    user_id : uuid <<PK>>
+    answers : integer[]
+    u : integer[6]
+    top : jsonb
+    s2 : jsonb
+    updated_at : timestamptz
+  }
+
+  class Recommendation {
+    id : string
+    p : number 0..100
+    dims : number[3]
+    shares : number[6]
+  }
+
+  class Stage2State {
+    answers : (number or null)[]
+    status : in-progress, stopped or done
+    points : trackId -> number
+  }
+
+  class Opportunity <<table opportunities>> {
+    id : text <<PK>>
+    title : text
+    organization : text
+    type : internship, scholarship or program
+    country : text
+    tracks : text[]
+    deadline : date or null
+    official_url : text
+    last_checked : date
+    level : beginner, intermediate or advanced
+    mode : onsite, online or hybrid
+    city : text or null
+    requirements : text[]
+  }
+
+  class SavedOpportunity <<table saved_opportunities>> {
+    user_id : uuid <<PK>>
+    opportunity_id : text <<PK>>
+    saved_at : timestamptz
+  }
+}
+
+Category "1" -- "1..*" Track : cat
+Track "1" -- "*" Card : track
+Module "1" -- "*" Card : content_card_ids
+Card "*" -- "0..1" Module : shared_module
+Track "*" -- "*" Module : used_by
+
+User "1" -- "0..1" Result : user_id
+Result "1" *-- "1..3" Recommendation : top
+Result "1" -- "0..1" Stage2State : s2
+User "1" -- "0..*" SavedOpportunity : user_id
+Opportunity "1" -- "0..*" SavedOpportunity : opportunity_id
+Opportunity "*" -- "*" Track : tracks
+
+legend bottom
+  Recommendation.shares holds all six dimensions' share of the match in percent, and the six add up to exactly 100:
+  recommend() computes them by largest remainder in sharesOf (app/src/lib/recommend.ts), and app/src/types.ts
+  documents them as "all six dimensions' share of the match, in percent, adding up to 100". The database stores
+  top as jsonb and checks nothing about the sum; the sum is enforced by sharesOf and by parseResult.
+  Recommendation.dims holds the three dimensions that carried the match, strongest first (app/src/types.ts).
+  Stage2State is the s2 column of migration 0007: null until the student takes stage 2, then answers, status and
+  points. The winner is not stored: Results.tsx recomputes it with scoreStage2 (app/src/lib/stage2.ts).
+  Track here is the quiz catalog type (app/src/types.ts). Cards and opportunities hold master track ids; the six
+  quiz ids that differ are mapped in app/src/data/trackIds.ts (M2_TO_MASTER).
+  Opportunity.tracks has no foreign key to the catalog, which lives in the app, so the app and the admin form check it.
+  Not drawn, to keep this readable: CardProgress (card_progress) and XpEvent (xp_events), both owned by User with 0..* rows.
+endlegend
+
+@enduml

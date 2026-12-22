@@ -1,0 +1,83 @@
+@startuml sequence-assessment
+' MASAR - the two-stage Passion test, from the click to the stored result.
+' Source: app/src/pages/Quiz.tsx, app/src/pages/Stage2.tsx, app/src/pages/Results.tsx,
+'         app/src/state/AppProvider.tsx, app/src/lib/recommend.ts, app/src/lib/stage2.ts,
+'         app/src/lib/resultModel.ts, app/src/state/useSavedResult.ts
+autonumber
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+
+actor "Student" as Student
+participant "Quiz.tsx" as Quiz
+participant "Stage2.tsx" as Stage2
+participant "Results.tsx" as Results
+participant "AppProvider" as App
+participant "recommend.ts" as Engine
+participant "stage2.ts" as Narrow
+participant "useSavedResult" as Saved
+database "quiz_results" as DB
+
+== Stage 1: interests, top three ==
+Student -> Quiz : click an option
+Quiz -> App : pickAnswer(k)
+App -> App : answers[i] = k
+alt not the last item (i < 11)
+  App --> Quiz : null
+  Quiz -> Quiz : render item i + 1
+else last item (i = 11)
+  App -> Engine : recommend(answers)
+  activate Engine
+  Engine -> Engine : u[6] = sum of the chosen weights
+  Engine -> Engine : centre u and each track vector,\ncosine = shape similarity, p = 0..100
+  Engine -> Engine : parts = |u[d] x track.v[d]|\nshares = sharesOf(parts) -> six, total 100
+  Engine -> Engine : rank on the cosine, drop a duplicate\nprofile, keep 3 with dims and shares
+  Engine --> App : u, top[3] of id + p + dims + shares
+  deactivate Engine
+  App -> Saved : writeDeviceResult(toSaved(...))
+  Saved --> App : localStorage masar.result.v1
+  App --> Quiz : the finished result
+  Quiz -> Saved : save(toSaved(answers, result))
+  Saved -> DB : upsert quiz_results on user_id (s2 null)
+  Quiz -> Results : navigate /results
+end
+
+== Stage 2: narrowing, only if the student takes it ==
+Results --> Student : three cards, six shares each, and the offer
+Student -> Results : Narrow my three
+Results -> Stage2 : navigate /results/narrow
+Stage2 -> Narrow : stage2QuestionsFor(top ids)
+activate Narrow
+Narrow -> Narrow : families of the three (track.cat)\nserve 2, 4 or 6 of the 12 questions
+Narrow --> Stage2 : the served questions
+deactivate Narrow
+loop every served question
+  Student -> Stage2 : pick an option
+  Stage2 -> Narrow : stage2State(top, answers, status)
+  Narrow -> Narrow : +1 to the one track the option names\nonly the three can score
+  Narrow --> Stage2 : answers, status, points
+  Stage2 -> Saved : save(base + s2)
+  Saved -> DB : upsert quiz_results (s2 jsonb)
+end
+alt last served question answered
+  Stage2 -> Results : navigate /results (status done)
+else Stop here and keep my three
+  Stage2 -> Results : navigate /results (status stopped)
+end
+Results -> Narrow : scoreStage2(top, s2.answers)
+Narrow --> Results : points, winner (tie: stage-1 p, then catalog order)
+Results -> Results : one card, stage-1 fit index kept,\nthe other two drop out
+
+note over Narrow
+  No cosine and no reuse of the stage-1 vector here:
+  stage 2 is +1 per answer, and it always settles on
+  exactly one of the three (app/src/lib/stage2.ts).
+end note
+
+note over Results
+  The narrowing is offered, never forced. Declining or
+  stopping keeps the three, and a started narrowing is
+  resumed from the result page instead of restarted.
+end note
+
+@enduml
