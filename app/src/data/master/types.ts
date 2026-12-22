@@ -1,0 +1,171 @@
+// Types for masar-master.json. Mirrors the file; nothing here adds values.
+export type VerificationStatus = 'verified' | 'partial' | 'candidate' | 'rejected' | 'unreachable'
+export type ArabicCoverage = 'full' | 'partial' | 'none' | 'not_rated'
+export type LevelClass = 'required' | 'background' | 'optional'
+export type IsFree = boolean | 'partial' | 'unknown'
+export type PhaseKey = number | 'prereq' | null
+
+export interface Gap {
+  present: boolean
+  arabic_source_missing?: boolean
+  texts: string[]
+  derived?: boolean
+}
+
+/** Item shape differs by track. Read `coverage`, never the legacy `status`. */
+export interface ArabicItem {
+  source_id?: string
+  lessons?: string | null
+  topic?: string
+  topic_ar?: string | null
+  topic_en?: string | null
+  note_ar?: string | null
+  episodes?: string | null
+  coverage?: 'full' | 'partial' | 'none' | null
+}
+
+export interface SourceRefs {
+  source_ids: string[]
+  text: string | null
+}
+
+export interface Cost {
+  in_path_cost_usd: number
+  estimated_cost_before_start: string | null
+  free_route_gives_up: string | null
+  optional_paid_variant: string | null
+  after_lab: string | null
+  secrets_rule: string | null
+  flags: string[]
+}
+
+export interface Card {
+  id: string
+  legacy_id?: string
+  track: string
+  kind: 'card' | 'shared_reference'
+  phase: PhaseKey
+  level_class: LevelClass
+  title_en: string | null
+  title_ar: string | null
+  prerequisites: string[]
+  estimated_hours: number | null
+  arabic_primary: { coverage: ArabicCoverage; source_ids: string[]; items: ArabicItem[]; text: string | null }
+  english_alternative: SourceRefs
+  official_documentation: SourceRefs
+  lab_resources?: SourceRefs
+  practical_lab: { description?: string; [k: string]: unknown } | null
+  completion_criterion: string | null
+  assessment: string | null
+  verification_status: VerificationStatus | null
+  gap: Gap
+  cost: Cost
+  shared_module: string | null
+  [k: string]: unknown
+}
+
+export interface Source {
+  id: string
+  track: string
+  title: string
+  url: string | null
+  verification_status: VerificationStatus
+  language?: string
+  resource_type?: string
+  last_verified_at?: string | null
+  is_free: IsFree
+  in_path: boolean
+  channel: string | null
+  instructor: string | null
+  publisher: string | null
+  is_reupload_channel: boolean
+  note?: string | null
+  same_url_as: string[]
+  video_count_verified: number | null
+  duration_minutes_verified: number | null
+  playlist_last_updated: string | null
+  newest_video_age: string | null
+  oldest_video_age: string | null
+  [k: string]: unknown
+}
+
+export interface Phase {
+  id: string
+  order: number
+  phase: PhaseKey
+  name_en: string | null
+  name_ar: string | null
+  goal_ar: string | null
+  level_class: LevelClass
+  card_ids: string[]
+  estimated_hours: number | null
+}
+
+export interface TrackGap {
+  scope: 'card' | 'phase' | 'track'
+  card_id?: string
+  phase_id?: string
+  texts: string[]
+  arabic_source_missing?: boolean
+  derived?: boolean
+  [k: string]: unknown
+}
+
+export interface Project {
+  id: string
+  name: string
+  description: string | null
+  after_card_ids: string[]
+  cost_note: string | null
+  criteria: unknown
+}
+
+export interface Optional {
+  id: string
+  name: string
+  kind: string
+  card_id?: string
+  reason?: string
+  cost_note?: string
+  free_route_gives_up?: string | null
+  is_free?: IsFree
+  [k: string]: unknown
+}
+
+export interface Track {
+  id: string
+  name_en: string
+  name_ar: string | null
+  zero_spend: boolean
+  phase_0_reference: { shared_module: string; [k: string]: unknown } | null
+  phases: Phase[]
+  cards: Card[]
+  projects: Project[]
+  sources: Source[]
+  rejected_sources: Record<string, unknown>[]
+  claims_audit: Record<string, unknown>[]
+  optional_outside_path: Optional[]
+  gaps: TrackGap[]
+  extras: unknown
+}
+
+export interface SharedModule {
+  id: string
+  title: string
+  owner_track: string
+  content_card_ids: string[]
+  used_by: string[]
+  referenced_by_cards: Record<string, string>
+  estimated_hours: number | null
+  [k: string]: unknown
+}
+
+export interface Master {
+  meta: { name: string; version: number; track_ids: string[]; [k: string]: unknown }
+  vocabulary: Record<string, { values: unknown[]; definitions?: Record<string, string> }>
+  rendering: { palette: { levels: Record<string, string>; badges: Record<string, string>; gap_box: Record<string, string>; cost_box: Record<string, string> }; [k: string]: unknown }
+  registry: { shared_modules: SharedModule[] }
+  phase_0: { cards: Card[]; [k: string]: unknown }
+  tracks: Track[]
+  counts: Record<string, unknown>
+}

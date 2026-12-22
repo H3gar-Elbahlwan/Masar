@@ -1,0 +1,138 @@
+// Pure selectors over the master file. No numbers are hard coded here:
+// every figure comes from the data. Nothing in this file edits the data.
+import type { Card, Gap, Master, Phase, SharedModule, Source, Track, TrackGap } from './types'
+
+export interface Model {
+  master: Master
+  tracks: Map<string, Track>
+  cards: Map<string, Card>
+  modules: Map<string, SharedModule>
+  /** card id of a shared_reference card -> the module it points to */
+  refToModule: Map<string, string>
+}
+
+export function buildModel(master: Master): Model {
+  const tracks = new Map(master.tracks.map((t) => [t.id, t]))
+  const cards = new Map<string, Card>()
+  for (const c of master.phase_0.cards) cards.set(c.id, c)
+  for (const t of master.tracks) for (const c of t.cards) cards.set(c.id, c)
+  const modules = new Map(master.registry.shared_modules.map((m) => [m.id, m]))
+  const refToModule = new Map<string, string>()
+  for (const m of master.registry.shared_modules)
+    for (const id of Object.values(m.referenced_by_cards ?? {})) refToModule.set(id, m.id)
+  return { master, tracks, cards, modules, refToModule }
+}
+
+/** Module id of the shared Phase 0 a track points to (owner track uses `owns`), or null. */
+export function phase0ModuleId(t: Track): string | null {
+  const r = t.phase_0_reference as { shared_module?: string; owns?: string } | null
+  return r?.shared_module ?? r?.owns ?? null
+}
+
+/** Phases in display order: prereq phases first, then numbered, as listed in tracks[].phases. */
+export function orderedPhases(t: Track): Phase[] {
+  return [...t.phases].sort((a, b) => a.order - b.order)
+}
+
+/** Card box text comes from the card itself, verbatim. Never derived from tracks[].gaps. */
+export function cardGap(c: Card): Gap | null {
+  return c.gap?.present ? c.gap : null
+}
+
+/** Phase and track gaps come from tracks[].gaps. Card scope rows are not shown here. */
+export function levelGaps(t: Track): TrackGap[] {
+  return (t.gaps ?? []).filter((g) => g.scope !== 'card')
+}
+
+/** The line that must show when the track itself says no verified Arabic source exists. */
+export function noArabicSource(c: Card): boolean {
+  return c.arabic_primary?.coverage === 'none'
+}
+
+export function isShownInPhase(s: Source): boolean {
+  return s.is_free === true && s.in_path !== false && s.verification_status !== 'rejected' && s.verification_status !== 'unreachable'
+}
+
+export interface ResolvedSources {
+  shown: Source[]
+  /** Referenced by the card but not allowed inside a phase. Kept for the report, never rendered as content. */
+  excluded: { source: Source | null; id: string; reason: string }[]
+}
+
+export function resolveSources(t: Track, ids: string[]): ResolvedSources {
+  const byId = new Map(t.sources.map((s) => [s.id, s]))
+  const shown: Source[] = []
+  const excluded: ResolvedSources['excluded'] = []
+  for (const id of ids) {
+    const s = byId.get(id) ?? null
+    if (!s) excluded.push({ source: null, id, reason: 'not found in track sources' })
+    else if (isShownInPhase(s)) shown.push(s)
+    else excluded.push({ source: s, id, reason: s.in_path === false ? 'in_path=false' : s.is_free !== true ? `is_free=${String(s.is_free)}` : s.verification_status })
+  }
+  return { shown, excluded }
+}
+
+export interface Progress {
+  done: number
+  total: number
+  hoursDone: number
+  hoursTotal: number
+  /** how many cards in the denominator have no estimated_hours (not counted as zero hours silently) */
+  hoursUnknown: number
+  percent: number
+}
+
+/**
+ * Progress for one track from the student's rows (set of completed card ids).
+ * A shared_reference card is replaced by the owner module's content cards, so shared
+ * work is stored once (at the owner) and counts in every track that references it.
+ */
+export function trackProgress(m: Model, trackId: string, completed: ReadonlySet<string>): Progress {
+  const t = m.tracks.get(trackId)
+  const ids = new Set<string>()
+  if (t) {
+    const p0 = m.modules.get(phase0ModuleId(t) ?? '')
+    if (p0) for (const cid of p0.content_card_ids) ids.add(cid)
+    for (const ph of t.phases)
+      for (const id of ph.card_ids) {
+        const c = m.cards.get(id)
+        if (!c) continue
+        if (c.kind === 'shared_reference') {
+          const mod = m.modules.get(c.shared_module ?? m.refToModule.get(id) ?? '')
+          if (mod) for (const cid of mod.content_card_ids) ids.add(cid)
+        } else ids.add(id)
+      }
+  }
+  let done = 0, hoursDone = 0, hoursTotal = 0, hoursUnknown = 0
+  for (const id of ids) {
+    const h = m.cards.get(id)?.estimated_hours ?? null
+    if (h == null) hoursUnknown++
+    else hoursTotal += h
+    if (completed.has(id)) {
+      done++
+      if (h != null) hoursDone += h
+    }
+  }
+  const total = ids.size
+  return { done, total, hoursDone, hoursTotal, hoursUnknown, percent: total ? Math.round((done / total) * 100) : 0 }
+}
+
+/** Module is satisfied when every content card of the owner module is completed. */
+export function moduleDone(m: Model, moduleId: string, completed: ReadonlySet<string>): boolean {
+  const mod = m.modules.get(moduleId)
+  return !!mod && mod.content_card_ids.length > 0 && mod.content_card_ids.every((id) => completed.has(id))
+}
+
+/** Display counts for the UI. Taken from the file's own counts and arrays, never typed in. */
+export function displayCounts(m: Model) {
+  const c = m.master.counts as Record<string, number>
+  return {
+    tracks: m.master.tracks.length,
+    cards: c.total_cards,
+    sources: c.total_sources,
+    gaps: c.total_gaps, // number of gap records, NOT a number of cards with a gap
+    projects: c.total_projects,
+    optional: c.total_optional_outside_path,
+    sharedModules: c.shared_modules,
+  }
+}
