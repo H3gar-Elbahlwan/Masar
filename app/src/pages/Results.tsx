@@ -50,7 +50,10 @@ export default function Results() {
 
   return (
     <div className="wrap nar">
-      <h1 style={{ fontSize: 'clamp(2rem,5vw,3rem)' }}>{mz.t('passionResultsTitle')}</h1>
+      {/* Narrowed, the page is showing one path, so the title says one path. */}
+      <h1 style={{ fontSize: 'clamp(2rem,5vw,3rem)' }}>
+        {mz.t(winner ? 'passionClosestTitle' : 'passionResultsTitle')}
+      </h1>
       {winner && <p className="s2-verdict">{t('s2Closest')}</p>}
       {shown.map((id, i) => {
         const rec = byId.get(id)

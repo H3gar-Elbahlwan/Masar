@@ -149,7 +149,7 @@ describe('stage 2 of the Passion test', () => {
     // web and sw are level on points; the higher stage-1 fit index decides.
     seed({ answers: [0, 2], status: 'done', points: { web: 1, sw: 1, mobile: 0 } })
     const first = renderApp('/results')
-    expect(await firstHeading()).toHaveTextContent('Passion test: your top 3 paths')
+    expect(await firstHeading()).toHaveTextContent('Passion test: your closest path')
     expect(screen.getByText('Your closest path')).toBeInTheDocument()
     expect(numbered(first.container)).toHaveLength(1)
     expect(numbered(first.container)[0]).toContain(name('web'))
@@ -162,7 +162,7 @@ describe('stage 2 of the Passion test', () => {
     // The same answers, with the three listed in a different order, settle on the same track.
     seed({ answers: [0, 2], status: 'done', points: { web: 1, sw: 1, mobile: 0 } }, ['sw', 'web', 'mobile'])
     const second = renderApp('/results')
-    expect(await firstHeading()).toHaveTextContent('Passion test: your top 3 paths')
+    expect(await firstHeading()).toHaveTextContent('Passion test: your closest path')
     expect(numbered(second.container)).toHaveLength(1)
     expect(numbered(second.container)[0]).toContain(name('web'))
   })
@@ -183,7 +183,7 @@ describe('stage 2 of the Passion test', () => {
     unmount()
 
     const second = renderApp('/results')
-    expect(await firstHeading()).toHaveTextContent('Passion test: your top 3 paths')
+    expect(await firstHeading()).toHaveTextContent('Passion test: your closest path')
     expect(screen.getByText('Your closest path')).toBeInTheDocument()
     expect(numbered(second.container)).toHaveLength(1)
     expect(numbered(second.container)[0]).toContain(name(winner))

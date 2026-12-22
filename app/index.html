@@ -33,6 +33,19 @@
     />
     <meta name="twitter:image" content="/og.png" />
 
+    <script>
+      // The saved language decides lang and dir before the first paint. The app sets them again when it
+      // boots, but until then the page would be announced as English, and a phone browser can then
+      // offer to translate an Arabic page and replace its own wording with machine text.
+      try {
+        var saved = localStorage.getItem('masar.lang')
+        if (saved === 'ar' || saved === 'en') {
+          document.documentElement.lang = saved
+          document.documentElement.dir = saved === 'ar' ? 'rtl' : 'ltr'
+        }
+      } catch (e) {}
+    </script>
+
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <!-- Fonts: two families, and the stylesheet no longer blocks the first paint. -->
