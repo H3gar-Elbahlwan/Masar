@@ -8,7 +8,7 @@ import { buildModel, orderedPhases } from '../data/master/model'
 import type { Master } from '../data/master/types'
 import CardPage from '../pages/masar/CardPage'
 import PathPage from '../pages/masar/PathPage'
-import { RadarView } from '../pages/masar/RadarPage'
+import RadarPage, { RadarView } from '../pages/masar/RadarPage'
 import seed from '../data/radar/opportunities.seed.json'
 import { memoryStore } from '../lib/opportunitiesRepo'
 import { validateOpportunities } from '../lib/radar'
@@ -180,9 +180,14 @@ describe('Dashboard (the MASAR progress page) and Radar', () => {
     expect(screen.queryByText('Fixture Not Valid')).toBeNull() // a row that fails the validator is never shown
   })
 
-  it('Radar says so when there is no database connection', async () => {
-    renderApp('/opportunities') // no store injected and no Supabase keys
-    expect(await screen.findByTestId('radar-off')).toBeInTheDocument()
+  it('Radar says so when there is no database connection', () => {
+    // No store in the context means there is no database at all, which is the state a build without Supabase
+    // keys runs in. The page is driven directly here because the app root picks its store from the environment:
+    // with keys in a local .env there is a real connection, so a render through the root would assert the
+    // database's contents, not this. The store the root chooses is covered by the data-layer tests above.
+    const { container } = render(providers(<RadarPage />))
+    expect(screen.getByTestId('radar-off')).toBeInTheDocument()
+    expect(container.querySelectorAll('a[href^="http"]')).toHaveLength(0) // nothing invented to link to
   })
 
   it('Radar shows an honest empty state for an empty list, and no links', () => {
