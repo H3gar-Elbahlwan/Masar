@@ -14,10 +14,10 @@ import { answerQuiz, firstHeading, renderApp } from './helpers'
 afterEach(cleanup)
 
 describe('Passion test: question structure', () => {
-  it('has 20 questions, each with 3 options and 6 weights', () => {
-    expect(QUESTIONS).toHaveLength(20)
+  it('has 12 questions, each with three scoring options, the fourth option, and 6 weights', () => {
+    expect(QUESTIONS).toHaveLength(12)
     for (const q of QUESTIONS) {
-      expect(q.options).toHaveLength(3)
+      expect(q.options).toHaveLength(4)
       for (const o of q.options) expect(o.w).toHaveLength(6)
     }
   })
@@ -28,14 +28,14 @@ describe('Passion test: question structure', () => {
       for (const o of q.options) {
         expect(o.label[0].trim().length).toBeGreaterThan(0)
         expect(o.label[1].trim().length).toBeGreaterThan(0)
-        expect(o.w.filter((w) => w > 0).length).toBeGreaterThanOrEqual(2)
+        // the fourth option is the "none of these" one: it scores nothing on purpose
+        if (o.w.every((w) => w === 0)) expect(o.label[0]).toMatch(/None of these/)
+        else expect(o.w.filter((w) => w > 0).length).toBeGreaterThanOrEqual(2)
       }
     }
   })
-  it('has exactly one comfort-with-code question with a level on each of its 3 options', () => {
-    const coding = QUESTIONS.filter((q) => q.options.some((o) => o.coding !== undefined))
-    expect(coding).toHaveLength(1)
-    expect(coding[0].options.every((o) => typeof o.coding === 'number')).toBe(true)
+  it('carries no skill self-rating: every item is a situational choice, not a comfort scale', () => {
+    expect(QUESTIONS.filter((q) => q.options.some((o) => o.coding !== undefined))).toHaveLength(0)
   })
   it('never names a track in a question or an option, so it cannot be gamed', () => {
     const names = TRACKS.flatMap((t) => [t.n[0], t.n[1]]).map((n) => n.toLowerCase())
@@ -48,24 +48,24 @@ describe('Passion test: question structure', () => {
 // Regenerated for the shape-based engine: each sheet is the best rank found for that track.
 // mobile shares its O*NET weights with sw by design, so it reaches the top 3 beside sw but never above it.
 const PATTERNS: Record<string, string> = {
-  sw: 'CAABAAAAAAACABBBABCC',
-  web: 'CAACAACBCCACCBABACCB',
-  net: 'AABBAAAACCABAAACCABA',
-  cloud: 'BAACCAAAAAAAAAAAAAAA',
-  devops: 'CAACBBAACCACAABBBAAB',
-  nsec: 'BABCAAAAAAAAAAAAAAAA',
-  soc: 'BBBCABBCCCBBAAABAAAA',
-  pen: 'CBAABACABCACABABAACA',
-  data: 'AABABAAACAACABABBBAB',
-  ds: 'CCABAAAABCABCAABAACC',
-  ai: 'CABABAAABCAAACCBAACB',
-  ml: 'AAABBACACABBABABBABC',
-  ux: 'ACCBABCBBCACCBACACCB',
-  gd: 'BCCBBAAABBCBCCCAACAC',
-  mg: 'BAABABAAAABCCBACCCCC',
-  ve: 'ABCBBABACAACBCBCBCCA',
-  cc: 'BACBBAACCCBBCACCCBCC',
-  mkt: 'BCBCCBACCCBBAAAABBAA',
+  sw: 'CBBCCACBAAAB',
+  web: 'BBBACACAABBC',
+  net: 'ABBACACCABCA',
+  cloud: 'ABBACACCABCA',
+  devops: 'AAACCABCBABA',
+  nsec: 'ABBACACCABCA',
+  soc: 'BBCCBABAABCA',
+  pen: 'ACCAAABABACB',
+  data: 'BBCCBABAABCA',
+  ds: 'ABCBACCCCCCB',
+  ai: 'BABBCABBBCAC',
+  ml: 'ABCBACCCCCCB',
+  ux: 'ABBCCBBABCAC',
+  gd: 'BBCAACBCACCC',
+  mg: 'BBCAACBCACCC',
+  ve: 'BBCAACBCACCC',
+  cc: 'CBBCCCCCCCAA',
+  mkt: 'ABBBBCACCCCA',
 }
 
 // mobile is absent on purpose: it carries the same O*NET profile as sw, and the engine keeps one of a

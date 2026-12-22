@@ -87,7 +87,7 @@ describe('recommendation engine on the 19-track catalog', () => {
   })
 
   it('throws a clear error for an answer index that does not exist', () => {
-    expect(() => recommend([3])).toThrow(/question 1 only has options 0 to 2/)
+    expect(() => recommend([4])).toThrow(/question 1 only has options 0 to 3/)
     expect(() => recommend([0, -1])).toThrow(/answer 2 is -1/)
     expect(() => recommend([0.5])).toThrow(RangeError)
     expect(() => recommend([Number.NaN])).toThrow(RangeError)

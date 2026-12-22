@@ -22,12 +22,16 @@ export interface Track {
 }
 
 export interface QuizOption {
+  /** Stable id from the bank, so a stored answer always means the same option. */
+  id?: string
   label: Bi
   w: readonly number[] // RIASEC weights [R, I, A, S, E, C]
   coding?: number // coding affinity 0..1 (only on the coding question)
 }
 
 export interface QuizQuestion {
+  /** Stable id from the bank, so a stored answer always means the same item. */
+  id?: string
   prompt: Bi
   options: readonly QuizOption[]
 }
@@ -63,4 +67,37 @@ export interface Stage2State {
   answers: (number | null)[] // one entry per stage-2 question, null while unanswered
   status: Stage2Status
   points: Record<string, number> // points next to the three, by track id
+}
+
+/** One option of a part-A item: what it says, and the six interest weights it carries. */
+export interface BankOption {
+  /** Stable id, never reused: results and tests refer to options by this, not by position. */
+  id: string
+  ar: string
+  en: string
+  /** Weights over [practical, analytical, creative, social, driven, organized]. */
+  w: number[]
+}
+
+/** A part-A item: a scenario with a decision in it. */
+export interface BankItem {
+  id: string
+  prompt: { ar: string; en: string }
+  options: readonly BankOption[]
+}
+
+/** One option of a part-B item: it names the tracks it points at instead of scoring dimensions. */
+export interface TaskOption {
+  id: string
+  ar: string
+  en: string
+  targets: readonly string[]
+}
+
+/** A part-B item: asked only inside a cluster, and only it can separate near-identical tracks. */
+export interface TaskItem {
+  id: string
+  cluster: string
+  prompt: { ar: string; en: string }
+  options: readonly TaskOption[]
 }

@@ -452,3 +452,31 @@ instead of the coverage ratio takes display ties from 38.6% to 8.1% at 12 questi
 with the median raw gap going from 0.65 to 6.5 points. It changes every percentage on the site, so it
 is a post-defence change, not a pre-defence one. `sw` and `mobile` carry identical O*NET weights by
 design, so no question set can separate them; stage 2 does.
+
+## Round: the twelve situational items revised (v38)
+
+Five changes to the twelve Part A items, keeping the scenarios and the balance constraint:
+
+1. Every option names one concrete activity. The two that could be read two ways were rewritten: A4a is now "take a broken radio apart and keep trying until it works again" (repair only, not craft), and A4b is "read a whole book in one night about something you have no use for" (one activity, not a taste).
+2. No option pulls towards prestige or difficulty. A3b "take the hardest piece yourself and stay up" became "take the part nobody understood and work it out alone"; A9's "hardest technical course in the list" and A10's "hard skill you can measure" are gone with the rewrites below; A8a no longer frames the decision as risking being wrong.
+3. The fourth option, "مفيش واحد فيهم قريب مني" / "None of these is close to me", is now part of every item in the data, with zero weight on all six dimensions. `scoreInterest` adds nothing for it and counts it in `confidence.passedOn`, so an item answered that way is a gap in the evidence, not a negative answer. Verified by test: twelve passed items give a zero vector and `passedOn: 12`.
+4. Two items measured two things at once and were split. A9 was "you have one free course, which one" (taste in courses mixed with learning style); it is now "two free hours, you want to learn something new online", with options that differ only in how you learn: do each step on your machine, read the explanation and see why, explain it to someone and check they got it. A10 was a year-long slog with a difficulty ladder; it is now "which would you keep doing for a year with nobody watching", with one activity per option and no rung for ambition.
+5. Balance held: every dimension carries exactly 36 points, item totals run 15 to 20, option sums 4 to 8, dominant weights 2 to 4, two or three dimensions per option.
+
+Measured with the same engine and the same 120,000 random sheets, old twelve preference items against the revised twelve (three scoring options drawn at random, so the fourth option is not in the comparison):
+
+| measure | old 12 | revised 12 |
+| --- | --- | --- |
+| distinct ordered top-three results | 969 | 1030 |
+| tracks that reach first place | 18 | 18 |
+| sheets where #1 and #2 show the same percentage | 11.19% | 11.40% |
+| median gap between #1 and #2 | 6 | 4 |
+| gap at the 90th percentile | 27 | 20 |
+| no-match | 5.82% | 4.44% |
+
+So the revision still beats the items it replaces on distinct outcomes (1030 against 969) and holds
+first-place reachability at 18 of 18, while its gaps are narrower than the previous build's (v37:
+median 5, p90 22) and its ties are marginally worse than the old items'. The leader spread is flatter
+than the old bank's: net 15.9, cc 15.1, ve 14.1, mkt 8.5, mg 8.4, gd 6.2, against cc 25.6, net 23.6,
+mkt 10.2, ux 8.8, ve 6.1, mg 5.2. 314 tests pass in 24 files, tsc clean, build clean, eslint clean
+apart from the pre-existing XpProvider error.

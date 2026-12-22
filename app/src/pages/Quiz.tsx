@@ -75,7 +75,7 @@ export default function Quiz() {
               navigate('/results')
             }}
           >
-            <b>{'ABC'[k]}</b>
+            <b>{'ABCD'[k]}</b>
             {x(option.label)}
           </button>
         ))}
