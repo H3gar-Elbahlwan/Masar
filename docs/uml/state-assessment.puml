@@ -1,0 +1,55 @@
+@startuml state-assessment
+' MASAR - one attempt at the two-stage Passion test, as the code moves.
+' Source: app/src/pages/Quiz.tsx, app/src/pages/Stage2.tsx, app/src/pages/Results.tsx,
+'         app/src/state/AppProvider.tsx, app/src/lib/stage2.ts, app/src/lib/resultModel.ts
+skinparam shadowing false
+skinparam defaultFontSize 11
+hide empty description
+
+state "Not started" as NotStarted
+state "Answering stage 1\n(item 0..11)" as S1
+state "Scoring stage 1\nrecommend()" as Score1
+state "Three shown\ns2 = null" as Three
+state "Answering stage 2\n(2, 4 or 6 questions)" as S2
+state "Narrowing scored\nscoreStage2()" as Score2
+state "One shown\ns2.status = done" as One
+
+[*] --> NotStarted : open /discover
+NotStarted --> S1 : Start the test
+S1 --> S1 : pick an option (i < 11)\nBack (i > 0)
+S1 --> Score1 : pick an option at i = 11
+Score1 --> Three : u, top[3] with six shares
+
+Three --> S2 : Narrow my three\n(s2.status = in-progress)
+Three --> Three : Keep my three\n(s2.status = stopped)
+Three --> S2 : Resume a narrowing\n(s2.status = in-progress or stopped)
+S2 --> S2 : pick an option\n(one served question)
+S2 --> Three : Stop here and keep my three\n(s2.status = stopped)
+S2 --> Score2 : last served question\n(s2.status = done)
+Score2 --> One : points, winner, the other two drop out
+
+[*] --> Three : open /results with a saved result
+[*] --> One : open /results, s2.status = done
+
+note right of S2
+  Which questions exist is decided before answering:
+  stage2QuestionsFor keeps only the families the top
+  three span, so one family gives 2 questions, two give
+  4 and three give 6 (app/src/lib/stage2.ts).
+end note
+
+note bottom of One
+  The winner is not stored. Results.tsx recomputes it from
+  the stored answers with scoreStage2, so the page and the
+  saved row cannot disagree (app/src/lib/stage2.ts).
+end note
+
+note bottom of Three
+  Retake on the result page starts a new run: the quiz resets
+  to item 0 and the narrowing is cleared (decision D3).
+  A stage-2 answer set that fails validation drops only the
+  narrowing, never stage 1 (parseStage2 in
+  app/src/lib/resultModel.ts).
+end note
+
+@enduml
