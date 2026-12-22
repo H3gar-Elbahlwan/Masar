@@ -1,6 +1,6 @@
 import type { Bi, LabStep, QuizQuestion } from '../types'
 
-/** Mock content ported 1:1 from the approved prototype. Becomes database-driven in M5-M7. */
+/** Mock content ported from the approved prototype. Becomes database-driven in M5-M7. The quiz questions are the 24-question Passion test. */
 
 export const DIFF: readonly Bi[] = [
   ['Beginner', 'مبتدئ'],
@@ -14,72 +14,119 @@ export const DN: readonly Bi[] = [
   ['analytical', 'التحليلي'],
   ['creative', 'الإبداعي'],
   ['social', 'الاجتماعي'],
-  ['driven', 'القيادي'],
+  ['driven', 'الطموح'],
   ['organized', 'المنظّم'],
+]
+
+/**
+ * How each RIASEC dimension is named inside the one-line explanation under a result.
+ * DN above is the short label ("analytical"); this is the phrase that reads in a sentence
+ * ("analysis and pattern-finding"). Same order as DN.
+ */
+export const DN_PHRASE: readonly Bi[] = [
+  ['building and fixing things by hand', 'البناء والتصليح بإيدك'],
+  ['analysis and pattern-finding', 'التحليل ولقاء الأنماط'],
+  ['making and imagining things', 'العمل والتخيّل'],
+  ['working with people', 'الشغل مع الناس'],
+  ['leading and pushing things forward', 'القيادة ودفع الحاجات لقدام'],
+  ['organising and getting things exact', 'التنظيم والدقة'],
 ]
 
 export const QUESTIONS: readonly QuizQuestion[] = [
   {
-    prompt: ['Which task sounds most like you?', 'أنهي مهمة أقرب ليك؟'],
+    prompt: ["If nobody paid you, you would still spend a weekend…", "حتى لو محدش هيدفعلك، هتقضي الويك إند في…"],
     options: [
-      { label: ['Find out why something broke', 'أعرف ليه حاجة باظت'], w: [0, 3, 0, 0, 0, 1] },
-      {
-        label: ['Design something people love using', 'أصمم حاجة الناس تحب تستخدمها'],
-        w: [0, 0, 3, 1, 0, 0],
-      },
-      {
-        label: ['Set up a system that just works', 'أجهّز نظام يشتغل بثبات'],
-        w: [3, 0, 0, 0, 0, 2],
-      },
+      { label: ["Fixing something that stopped working", "تصليح حاجة بطلت تشتغل"], w: [3, 2, 0, 0, 2, 1] },
+      { label: ["Making something look beautiful from scratch", "إنك تعمل حاجة شكلها حلو من الصفر"], w: [0, 2, 3, 0, 2, 1] },
+      { label: ["Helping a friend think through a hard choice", "إنك تساعد صاحبك يقرر في موضوع صعب"], w: [0, 1, 0, 3, 2, 0] },
     ],
   },
   {
-    prompt: ['In a team, you are the one who…', 'في الفريق إنت اللي…'],
+    prompt: ["For free, you would happily…", "من غير فلوس، هتعمل بكل سعادة…"],
     options: [
-      { label: ['Leads and convinces others', 'بيقود وبيقنع'], w: [0, 0, 0, 1, 3, 0] },
-      { label: ['Checks every detail', 'بيراجع كل تفصيلة'], w: [0, 1, 0, 0, 0, 3] },
-      { label: ['Brings fresh ideas', 'بيجيب أفكار جديدة'], w: [0, 0, 3, 1, 0, 0] },
+      { label: ["Dig through numbers until a pattern shows up", "تدوّر في أرقام لحد ما تلاقي نمط"], w: [0, 2, 3, 0, 1, 2] },
+      { label: ["Sort a messy pile into a neat system", "ترتّب كومة لخبطة في نظام مظبوط"], w: [2, 0, 0, 2, 0, 2] },
+      { label: ["Organise an event and get people excited", "تنظّم حدث وتحمّس الناس"], w: [0, 1, 2, 0, 2, 0] },
     ],
   },
   {
-    prompt: ['Numbers and spreadsheets feel…', 'الأرقام والجداول بالنسبة لك…'],
+    prompt: ["Even unpaid, you would keep…", "حتى من غير أجر، هتفضل…"],
     options: [
-      { label: ['Fun', 'ممتعة'], w: [0, 3, 0, 0, 0, 2] },
-      { label: ['Fine, with a purpose', 'مقبولة لو في هدف'], w: [0, 1, 0, 0, 0, 1] },
-      { label: ['Not my thing', 'مش بحبها'], w: [0, 0, 1, 2, 1, 0] },
+      { label: ["Tuning something until it runs smoothly", "تظبّط حاجة لحد ما تمشي بسلاسة"], w: [3, 0, 0, 0, 0, 2] },
+      { label: ["Testing ideas to find out which one is true", "تجرّب أفكار عشان تعرف أنهي صح"], w: [0, 1, 0, 0, 1, 1] },
+      { label: ["Growing a small project from nothing", "تكبّر مشروع صغير من صفر"], w: [0, 1, 2, 0, 2, 1] },
     ],
   },
   {
-    prompt: ['Pick a project', 'اختار مشروع'],
+    prompt: ["Time disappears when you are…", "الوقت بيعدي من غير ما تحس لما تكون…"],
     options: [
-      {
-        label: ['Protect an app from attackers', 'أحمي تطبيق من المخترقين'],
-        w: [2, 3, 0, 0, 0, 1],
-      },
-      {
-        label: ['Launch a campaign that spreads', 'أطلق حملة تنتشر'],
-        w: [0, 0, 1, 2, 3, 0],
-      },
-      { label: ['Build a site from scratch', 'أبني موقع من الصفر'], w: [2, 2, 2, 0, 0, 0] },
+      { label: ["Chasing down why something behaves strangely", "بتدوّر على سبب تصرف غريب"], w: [2, 1, 0, 0, 0, 0] },
+      { label: ["Arranging colours, shapes or sounds until it feels right", "بترتّب ألوان وأشكال أو أصوات لحد ما تحس إنها مظبوطة"], w: [0, 1, 2, 0, 0, 1] },
+      { label: ["Talking with someone about what they really need", "بتتكلم مع حد عن اللي محتاجه فعلاً"], w: [0, 0, 0, 3, 1, 2] },
     ],
   },
   {
-    prompt: ['You get energy from…', 'طاقتك بتيجي من…'],
+    prompt: ["You forget to eat when you are…", "بتنسى تاكل لما تكون…"],
     options: [
-      { label: ['Solving puzzles alone', 'حل الألغاز لوحدي'], w: [1, 3, 0, 0, 0, 1] },
-      { label: ['Helping people', 'مساعدة الناس'], w: [0, 0, 1, 3, 1, 0] },
-      {
-        label: ['Making things look great', 'إخراج الحاجة بشكل جميل'],
-        w: [0, 0, 3, 1, 0, 0],
-      },
+      { label: ["Getting something to work for the first time", "بتخلي حاجة تشتغل لأول مرة"], w: [2, 1, 0, 2, 0, 2] },
+      { label: ["Cleaning a huge messy list until every line is right", "بتنضّف قايمة كبيرة لحد ما كل سطر يبقى صح"], w: [0, 1, 2, 1, 2, 2] },
+      { label: ["Pitching an idea and watching people react", "بتعرض فكرة وبتتفرج على ردود الناس"], w: [0, 1, 0, 3, 2, 0] },
     ],
   },
   {
-    prompt: ['Writing code makes you feel…', 'كتابة الكود بتحسسك…'],
+    prompt: ["An hour feels like five minutes when you…", "الساعة بتحس إنها خمس دقايق لما…"],
     options: [
-      { label: ['Excited', 'متحمس'], w: [2, 1, 0, 0, 0, 0], coding: 0.9 },
-      { label: ['Curious, but cautious', 'فضولي بس حذر'], w: [1, 1, 0, 0, 0, 0], coding: 0.5 },
-      { label: ['Drained', 'مستنزف'], w: [0, 0, 1, 1, 0, 0], coding: 0.1 },
+      { label: ["Work on a puzzle nobody has solved for you", "تشتغل على لغز محدش حلهولك"], w: [0, 2, 0, 0, 0, 2] },
+      { label: ["Cut and rearrange pieces so a story flows", "تقص وترتّب أجزاء عشان الحكاية تمشي"], w: [0, 1, 4, 0, 0, 0] },
+      { label: ["Fix a stubborn fault with your own hands", "تصلّح عطل عنيد بإيدك"], w: [3, 1, 0, 3, 0, 1] },
+    ],
+  },
+  {
+    prompt: ["You learned this on your own, with nobody asking…", "اتعلمت الحاجة دي لوحدك، من غير ما حد يطلب منك…"],
+    options: [
+      { label: ["How to keep records and files perfectly organised", "إزاي تحافظ على ملفاتك وسجلاتك منظمة"], w: [2, 1, 0, 0, 0, 2] },
+      { label: ["How to explain hard ideas in a simple way", "إزاي تشرح أفكار صعبة ببساطة"], w: [2, 1, 2, 3, 0, 0] },
+      { label: ["How devices and systems talk to each other", "إزاي الأجهزة والأنظمة بتتكلم مع بعض"], w: [3, 2, 0, 0, 1, 1] },
+    ],
+  },
+  {
+    prompt: ["Spending an evening teaching yourself to type instructions for a computer would feel…", "لو قضيت مساء تتعلم تكتب تعليمات لكمبيوتر، هتحس…"],
+    options: [
+      { label: ["Exciting", "متحمس"], w: [2, 1, 0, 0, 0, 2], coding: 0.65 },
+      { label: ["Curious, but cautious", "فضولي بس حذر"], w: [2, 1, 0, 1, 1, 1], coding: 0.3 },
+      { label: ["Draining", "مستنزف"], w: [0, 0, 2, 1, 1, 0], coding: 0 },
+    ],
+  },
+  {
+    prompt: ["You taught yourself something, just because…", "اتعلمت حاجة لوحدك لمجرد إنك…"],
+    options: [
+      { label: ["You wanted to understand how it works inside", "عايز تفهم هي بتشتغل من جوه إزاي"], w: [3, 2, 0, 0, 0, 0] },
+      { label: ["You wanted people to enjoy it", "عايز الناس تستمتع بيها"], w: [0, 1, 2, 3, 1, 0] },
+      { label: ["You wanted to run it better than anyone", "عايز تشغّلها أحسن من أي حد"], w: [0, 0, 0, 1, 3, 2] },
+    ],
+  },
+  {
+    prompt: ["Even for good money, you would refuse…", "حتى لو الفلوس كويسة، هترفض…"],
+    options: [
+      { label: ["Hours of repeating the same careful checks", "ساعات من نفس الفحوصات الدقيقة"], w: [0, 0, 2, 1, 2, 0] },
+      { label: ["Working alone with a screen all day", "إنك تشتغل لوحدك قدام شاشة طول اليوم"], w: [0, 0, 2, 3, 2, 0] },
+      { label: ["Talking to strangers to sell them something", "إنك تكلم غرباء عشان تبيعهم حاجة"], w: [0, 1, 0, 0, 0, 2] },
+    ],
+  },
+  {
+    prompt: ["Money would not make you accept…", "الفلوس مش هتخليك تقبل…"],
+    options: [
+      { label: ["Endless meetings about people's problems", "اجتماعات ما بتخلصش عن مشاكل الناس"], w: [2, 1, 0, 0, 0, 2] },
+      { label: ["Staring at tables of figures all day", "تحدّق في جداول أرقام طول اليوم"], w: [1, 1, 2, 0, 2, 1] },
+      { label: ["Doing the same hands-on task every day", "نفس المهمة اليدوية كل يوم"], w: [1, 1, 2, 3, 2, 0] },
+    ],
+  },
+  {
+    prompt: ["You would say no to…", "هتقول لأ على…"],
+    options: [
+      { label: ["Being on call at night for a problem that is not yours", "إنك تكون جاهز بالليل لمشكلة مش بتاعتك"], w: [0, 1, 2, 3, 1, 1] },
+      { label: ["Pleasing someone who keeps changing their mind", "إرضاء حد بيغيّر رأيه كل شوية"], w: [3, 2, 0, 0, 1, 1] },
+      { label: ["Pushing hard to hit a monthly target", "الضغط عشان توصل لرقم شهري"], w: [0, 1, 2, 0, 2, 1] },
     ],
   },
 ]
@@ -265,6 +312,8 @@ export const ICONS: Record<string, string> = {
   home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   explore: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM16 8l-2 6-6 2 2-6z',
   paths: 'M4 6h16M4 12h16M4 18h10',
+  admin: 'M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z',
+  radar: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   quiz: 'M12 2l2.4 7.4H22l-6 4.6 2.3 7.4L12 16.8 5.7 21.4 8 14 2 9.4h7.6z',
   lab: 'M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3',
   road: 'M6 3v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 9v3a3 3 0 0 1-3 3H9',

@@ -1,5 +1,6 @@
 // Pure selectors over the master file. No numbers are hard coded here:
 // every figure comes from the data. Nothing in this file edits the data.
+import { phaseAr, phaseEn, trackAr, trackEn } from './displayNames'
 import type { Card, Gap, Master, Phase, SharedModule, Source, Track, TrackGap } from './types'
 
 export interface Model {
@@ -48,6 +49,20 @@ export function levelGaps(t: Track): TrackGap[] {
   return (t.gaps ?? []).filter((g) => g.scope !== 'card')
 }
 
+/**
+ * What a visitor may see: a source that is rejected or unreachable is a review record, not a study resource.
+ * This is a render filter. The data keeps every source and its status.
+ */
+export const isVisibleSource = (s: Pick<Source, 'verification_status'>): boolean =>
+  s.verification_status !== 'rejected' && s.verification_status !== 'unreachable'
+
+/**
+ * Optional records whose free status is unconfirmed stay out of the visitor list: we do not recommend a paid
+ * item as if it were free. Filtered like a rejected source, and the panel count drops with them.
+ */
+const HIDDEN_OPTIONAL = new Set(['ml.opt.01', 'ai.opt.01', 'devops.opt.res-killercoda'])
+export const isVisibleOptional = (o: { id: string }): boolean => !HIDDEN_OPTIONAL.has(o.id)
+
 /** The line that must show when the track itself says no verified Arabic source exists. */
 export function noArabicSource(c: Card): boolean {
   return c.arabic_primary?.coverage === 'none'
@@ -95,10 +110,17 @@ type L = 'ar' | 'en'
 /** Arabic page: Arabic title, else English. English page: English title, else Arabic. Master text is never translated. */
 export const displayTitle = (c: Pick<Card, 'id' | 'title_ar' | 'title_en'>, lang: L = 'ar') =>
   (lang === 'ar' ? clean(c.title_ar) ?? clean(c.title_en) : clean(c.title_en) ?? clean(c.title_ar)) ?? c.id
+
+/** One label for compact places (select options, chips, breadcrumbs). */
 export const displayPhaseName = (p: Pick<Phase, 'id' | 'name_ar' | 'name_en'>, lang: L = 'ar') =>
-  (lang === 'ar' ? clean(p.name_ar) ?? clean(p.name_en) : clean(p.name_en) ?? clean(p.name_ar)) ?? p.id
+  (lang === 'ar' ? phaseAr(p) ?? phaseEn(p) : phaseEn(p) ?? phaseAr(p)) ?? p.id
 export const displayTrackName = (t: Pick<Track, 'id' | 'name_ar' | 'name_en'>, lang: L = 'ar') =>
-  (lang === 'ar' ? clean(t.name_ar) ?? clean(t.name_en) : clean(t.name_en) ?? clean(t.name_ar)) ?? t.id
+  (lang === 'ar' ? trackAr(t) ?? trackEn(t) : trackEn(t) ?? trackAr(t)) ?? t.id
+
+/** The English technical name: the label that stays in place in both languages. */
+export const trackLabel = (t: Pick<Track, 'id' | 'name_en'>) => trackEn(t)
+/** The short Arabic line shown under the English name. Null when the file and the Arabic names have nothing. */
+export const trackSubtitle = (t: Pick<Track, 'id' | 'name_ar'>) => trackAr(t)
 
 /** Channel is a string for most sources and an object {name, handle, note} for some. Always returns text or null. */
 export function channelName(s: Pick<Source, 'channel'>): string | null {
@@ -154,26 +176,39 @@ export interface Progress {
 }
 
 /**
+ * THE list of cards a path is made of: Phase 0 module cards first, then every phase in order, with a
+ * shared_reference card replaced by the owner module's content cards (stored once, counted everywhere).
+ * Every card count of a path comes from this one list, so two numbers can never disagree again.
+ */
+export function pathCardIds(m: Model, trackId: string): string[] {
+  const t = m.tracks.get(trackId)
+  if (!t) return []
+  const ids: string[] = []
+  const p0 = m.modules.get(phase0ModuleId(t) ?? '')
+  for (const cid of p0?.content_card_ids ?? []) ids.push(cid)
+  for (const ph of t.phases)
+    for (const id of ph.card_ids) {
+      const c = m.cards.get(id)
+      if (!c) continue
+      if (c.kind === 'shared_reference') {
+        const mod = m.modules.get(c.shared_module ?? m.refToModule.get(id) ?? '')
+        for (const cid of mod?.content_card_ids ?? []) ids.push(cid)
+      } else ids.push(id)
+    }
+  return [...new Set(ids)]
+}
+
+/** How many cards a path holds. Derived from pathCardIds, never from a separate count. */
+export function pathCardCount(m: Model, trackId: string): number {
+  return pathCardIds(m, trackId).length
+}
+
+/**
  * Progress for one track from the student's rows (set of completed card ids).
- * A shared_reference card is replaced by the owner module's content cards, so shared
- * work is stored once (at the owner) and counts in every track that references it.
+ * The card list is pathCardIds(), so the total here is the same number the path tile shows.
  */
 export function trackProgress(m: Model, trackId: string, completed: ReadonlySet<string>): Progress {
-  const t = m.tracks.get(trackId)
-  const ids = new Set<string>()
-  if (t) {
-    const p0 = m.modules.get(phase0ModuleId(t) ?? '')
-    if (p0) for (const cid of p0.content_card_ids) ids.add(cid)
-    for (const ph of t.phases)
-      for (const id of ph.card_ids) {
-        const c = m.cards.get(id)
-        if (!c) continue
-        if (c.kind === 'shared_reference') {
-          const mod = m.modules.get(c.shared_module ?? m.refToModule.get(id) ?? '')
-          if (mod) for (const cid of mod.content_card_ids) ids.add(cid)
-        } else ids.add(id)
-      }
-  }
+  const ids = new Set(pathCardIds(m, trackId))
   let done = 0, hoursDone = 0, hoursTotal = 0, hoursUnknown = 0
   for (const id of ids) {
     const h = m.cards.get(id)?.estimated_hours ?? null

@@ -7,7 +7,9 @@ import prettier from 'eslint-config-prettier'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'node_modules', 'reference', 'docs']),
+  // supabase/functions is Deno code that runs on Supabase, not in the browser: it has its own globals
+  // (Deno) and its own imports, and the app's TypeScript and lint settings do not apply to it.
+  globalIgnores(['dist', 'node_modules', 'reference', 'docs', 'supabase/functions']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

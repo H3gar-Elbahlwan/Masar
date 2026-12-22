@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import MasarErrorBoundary from '../../components/masar/MasarErrorBoundary'
 import { useMz } from '../../state/useMz'
 import { buildModel, type Model } from '../../data/master/model'
 import { MasterContext } from '../../data/master/masterContext'
 import type { Master } from '../../data/master/types'
-import AuthProvider from '../../state/AuthProvider'
+import { supabase } from '../../lib/supabase'
+import { supabaseStore } from '../../lib/opportunitiesRepo'
+import { OpportunitiesContext } from '../../state/opportunitiesContext'
 import ProgressProvider from '../../state/ProgressProvider'
+import XpProvider from '../../state/XpProvider'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; model: Model }
 
@@ -14,6 +17,8 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; mo
 export default function MasarRoot() {
   const { t } = useMz()
   const { pathname } = useLocation()
+  const injected = useContext(OpportunitiesContext)
+  const store = useMemo(() => injected ?? (supabase ? supabaseStore(supabase) : null), [injected])
   const [state, setState] = useState<State>({ status: 'loading' })
   useEffect(() => {
     let live = true
@@ -39,15 +44,17 @@ export default function MasarRoot() {
   } as React.CSSProperties
   return (
     <MasterContext.Provider value={state.model}>
-      <AuthProvider>
+      <OpportunitiesContext.Provider value={store}>
         <ProgressProvider>
-          <div className="wrap mz" style={vars}>
-            <MasarErrorBoundary key={pathname}>
-              <Outlet />
-            </MasarErrorBoundary>
-          </div>
+          <XpProvider>
+            <div className="wrap mz" style={vars}>
+              <MasarErrorBoundary key={pathname}>
+                <Outlet />
+              </MasarErrorBoundary>
+            </div>
+          </XpProvider>
         </ProgressProvider>
-      </AuthProvider>
+      </OpportunitiesContext.Provider>
     </MasterContext.Provider>
   )
 }

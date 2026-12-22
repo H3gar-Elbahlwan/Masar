@@ -1,6 +1,7 @@
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import Bar from '../components/Bar'
 import { DIFF, STAGES } from '../data/content'
+import { toMasterTrackId } from '../data/trackIds'
 import { CATEGORIES, TRACKS } from '../data/tracks'
 import { useSyncTrack } from '../lib/useSyncTrack'
 import { useApp } from '../state/context'
@@ -23,15 +24,15 @@ export default function TrackDetail() {
       <h1>{x(track.n)}</h1>
       <p className="lead">{x(track.d)}</p>
       <div className="g2">
-        <div className="pn">
+        <div className="pn mz-stat-card">
           <span className="mu sm">{t('lv')}</span>
-          <h3>{x(DIFF[track.df])}</h3>
+          <p className="stat">{x(DIFF[track.df])}</p>
         </div>
-        <div className="pn">
+        <div className="pn mz-stat-card">
           <span className="mu sm">{t('du')}</span>
-          <h3>
+          <p className="stat">
             ~{track.wk} {t('wk')}
-          </h3>
+          </p>
         </div>
       </div>
       <div className="pn">
@@ -56,20 +57,13 @@ export default function TrackDetail() {
         </div>
       ))}
       <div className="row" style={{ marginTop: 22 }}>
-        <button
+        <Link
           className="btn"
-          onClick={() => {
-            setTid(track.id)
-            navigate(`/roadmap/${track.id}`)
-          }}
+          to={`/paths/${toMasterTrackId(track.id)}`}
+          onClick={() => setTid(track.id)}
         >
-          {t('sr')}
-        </button>
-        {track.id === 'net' && (
-          <button className="btn g" onClick={() => navigate('/labs')}>
-            {t('try')}
-          </button>
-        )}
+          {t('paths')}
+        </Link>
       </div>
     </div>
   )

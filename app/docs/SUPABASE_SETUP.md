@@ -11,7 +11,7 @@
 ## 2. إنشاء الجداول
 1. من القائمة الجانبية افتح **SQL Editor** ثم **New query**.
 2. افتح الملف `supabase/migrations/0001_init.sql` من المشروع، انسخ كل محتواه والصقه، واضغط **Run**.
-3. لازم يظهر نجاح من غير أخطاء. بعدها نفّذ بنفس الطريقة الملف `supabase/migrations/0002_saved_opportunities.sql` (الفرص المحفوظة). افتح **Table Editor** وتأكد إن فيه `profiles` و`card_progress` و`admin_users` و`saved_opportunities`، وإن كل واحد عليه علامة RLS enabled. لو ظهر خطأ، ابعتلي نصه.
+3. لازم يظهر نجاح من غير أخطاء. بعدها نفّذ بنفس الطريقة الملف `supabase/migrations/0002_saved_opportunities.sql` (الفرص المحفوظة)، ثم الملف `supabase/migrations/0003_opportunities.sql` (جدول الفرص وبياناته الـ13 وصلاحياته). افتح **Table Editor** وتأكد إن فيه `profiles` و`card_progress` و`admin_users` و`saved_opportunities` و`opportunities`، وإن كل واحد عليه علامة RLS enabled. لو ظهر خطأ، ابعتلي نصه.
 
 ## 3. مفاتيح الاتصال في `.env`
 1. انسخ `.env.example` باسم `.env` في فولدر المشروع.
@@ -55,3 +55,14 @@ npm run dev
 6. **بدون تسجيل (anon):** جرّب تقرا `card_progress` و`profiles` بالمفتاح العام بدون جلسة: لازم يتمنع.
 7. **إدخال غلط:** جرّب `card_id` فيه مسافات أو علامات: لازم يترفض.
 8. **نسيت الباسورد:** اطلب الرابط، افتحه، غيّر الباسورد وادخل بالجديد.
+
+## تعيين أدمن (لصفحة إدارة الفرص)
+بعد ما تسجل حسابك، نفّذ في SQL Editor (غيّر الإيميل):
+```
+insert into public.admin_users (user_id) select id from auth.users where email = 'your-email@example.com';
+```
+بعدها تظهر "الإدارة" في القايمة الجانبية، وتقدر تضيف وتعدّل وتمسح الفرص من `/admin/opportunities`. غير الأدمن يقدر يقرا الفرص بس، والمنع من الكتابة بتفرضه قاعدة البيانات (RLS) مش الواجهة.
+اختبر: بحساب مش أدمن جرّب إضافة صف من console المتصفح: لازم يترفض.
+
+## ملاحظة عن الـ grant على card_progress
+الـ grant اللي في `0001_init.sql` (`grant update (user_id, card_id) on public.card_progress to authenticated;`) اتراجع بإيد صاحب المشروع على المشروع الحقيقي، وحفظ التقدم اشتغل بعده. ده تأكيد يدوي، مش اختبار آلي في المشروع.

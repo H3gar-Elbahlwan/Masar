@@ -188,7 +188,7 @@ Format per track: plain-language intro · what professionals do · coding level 
 - *Prereqs:* programming, basic maths. *Skills:* Python, machine-learning concepts, working with model APIs, evaluation, responsible-AI basics. *Tools:* Python, notebooks, model libraries/APIs.
 - *Related:* Machine Learning, Data Science. *Lab idea:* judge whether a model output is reliable. *Project idea:* small app built on a pre-trained model with documented limits. *Roles:* Junior AI Engineer.
 
-**Machine Learning** · ~80% · Advanced · ~32 wks
+**Machine Learning** · ~60% · Advanced · ~32 wks
 - *Intro:* teaching computers to find patterns in data.
 - *Do:* prepare data, train and tune models, measure performance.
 - *Prereqs:* probability and linear algebra basics, Python. *Skills:* supervised/unsupervised learning, evaluation, feature engineering. *Tools:* Python, ML libraries, notebooks.
@@ -252,13 +252,15 @@ Scale 0 to 5 per dimension. These are **expert-judgment estimates** written by m
 | Data Analysis | 0 | 5 | 1 | 1 | 2 | 4 | 35 |
 | Data Science | 0 | 5 | 1 | 1 | 1 | 3 | 65 |
 | Artificial Intelligence | 1 | 5 | 2 | 1 | 1 | 2 | 75 |
-| Machine Learning | 1 | 5 | 1 | 0 | 0 | 3 | 80 |
+| Machine Learning | 3 | 5 | 3 | 1 | 1 | 0 | 60 |
 | UI/UX Design | 0 | 2 | 5 | 4 | 2 | 1 | 10 |
 | Graphic Design | 0 | 1 | 5 | 2 | 2 | 1 | 0 |
 | Motion Graphics | 1 | 1 | 5 | 1 | 1 | 2 | 5 |
 | Video Editing | 2 | 1 | 5 | 2 | 1 | 2 | 0 |
 | Content Creation | 0 | 1 | 4 | 4 | 3 | 1 | 0 |
 | Digital Marketing | 0 | 2 | 3 | 4 | 5 | 2 | 5 |
+
+*Machine Learning was changed on purpose (v10): vector [3, 5, 3, 1, 1, 0] and coding level 60. The earlier [1, 5, 1, 0, 0, 3] at 80 sat inside Data Science, AI and Software Development and could not reach the top 3; 60 is a level the quiz answers can express (the engine normalises comfort-with-code against the highest answer value). The other 18 rows are unchanged.*
 
 **Important limitation:** the prototype quiz has 6 questions. With 19 overlapping tracks, 6 questions **cannot** reliably separate neighbors such as Data Science vs Machine Learning, or Network Security vs SOC Analysis. See `TECHNICAL_ARCHITECTURE.md` §10.1.
 

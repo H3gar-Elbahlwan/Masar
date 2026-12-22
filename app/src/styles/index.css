@@ -1,7 +1,7 @@
 /* MASAR global styles.
    Copied VERBATIM from the approved prototype (reference/prototype-approved/masar-prototype-final.html).
    The only addition is the @keyframes rz block at the end, which the prototype injected inline from its results view. */
-:root{--bg:#F5F2EA;--s1:#FFFFFF;--s2:#EAE5D8;--bd:rgba(10,28,32,.15);--tx:#0E2A2E;--mu:#566D6C;--br:#C6F36B;--brt:#2F6B12;--on:#0A1C20;--co:#D8502B;--ok:#1E9E6A;--er:#D44A4A;--r:14px;--ease:cubic-bezier(.2,.7,.2,1);--fh:"Space Grotesk",Cairo,sans-serif;--fb:Inter,"IBM Plex Sans Arabic",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#F5F2EA;--s1:#FFFFFF;--s2:#EAE5D8;--bd:rgba(10,28,32,.15);--tx:#0E2A2E;--mu:#566D6C;--br:#C6F36B;--brt:#2F6B12;--on:#0A1C20;--co:#D8502B;--ok:#1E9E6A;--er:#D44A4A;--r:14px;--ease:cubic-bezier(.2,.7,.2,1);--fh:"Space Grotesk",Cairo,system-ui,sans-serif;--fb:Inter,system-ui,"Segoe UI",Roboto,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1C20;--s1:#10282D;--s2:#173439;--bd:rgba(220,240,230,.12);--tx:#E9F1EC;--mu:#8FA8A6;--brt:#C6F36B;--co:#FF7A59;--ok:#5EE0A0;--er:#FF6B6B}}
 :root[data-theme="dark"]{--bg:#0A1C20;--s1:#10282D;--s2:#173439;--bd:rgba(220,240,230,.12);--tx:#E9F1EC;--mu:#8FA8A6;--brt:#C6F36B;--co:#FF7A59;--ok:#5EE0A0;--er:#FF6B6B}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -85,7 +85,7 @@ input[type=text],select{background:var(--s1);border:1px solid var(--bd);border-r
 .mz-toc{position:sticky;top:76px;max-height:calc(100vh - 100px);overflow:auto;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:12px}
 .mz-toc ol{list-style:none;margin:8px 0 0;padding:0}.mz-toc-b{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;padding:6px 4px;width:100%;box-sizing:border-box;color:var(--tx)}.mz-toc-b:hover{color:var(--brt)}
 .mz-ph-n{display:inline-flex;min-width:2.6em;justify-content:center;font-weight:700;color:var(--brt)}
-.mz-phase>summary{display:flex;gap:12px;align-items:baseline;cursor:pointer;font-weight:700;font-size:1.1rem}.mz-ph-t{flex:1}.mz-ph-p{color:var(--mu)}
+.mz-phase>summary{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;font-weight:700;font-size:1.1rem}.mz-ph-t{flex:1}.mz-ph-p{color:var(--mu)}
 .mz-road{list-style:none;margin:14px 0 0;padding:0;border-inline-start:2px solid var(--bd);margin-inline-start:10px}
 .mz-node{position:relative;display:flex;gap:12px;align-items:center;justify-content:space-between;height:76px;padding-inline-start:28px;box-sizing:border-box}
 .mz-node::before{content:"";position:absolute;inset-inline-start:-8px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--bg);border:2px solid var(--brt)}
@@ -94,7 +94,8 @@ input[type=text],select{background:var(--s1);border:1px solid var(--bd);border-r
 .mz-node-meta{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
 .mz-src{list-style:none;padding:0;margin:8px 0}.mz-srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
 .mz-sname{grid-column:1}.mz-smeta{grid-column:1;display:flex;gap:6px 16px;flex-wrap:wrap}.mz-sact{grid-column:2;grid-row:1 / span 2;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.mz-closed,.mz-gaps{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:10px 14px;margin:12px 0}.mz-closed>summary,.mz-gaps>summary{cursor:pointer;font-weight:600}
+.mz-gap blockquote{margin:6px 0 10px;padding:8px 12px;border-inline-start:3px solid var(--bd);background:var(--s1);border-radius:8px;font-size:.95rem}
+.mz-closed,.mz-gaps{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:10px 14px;margin:12px 0}.mz-closed>summary,.mz-gaps>summary{cursor:pointer;font-weight:600;display:flex;align-items:center;min-height:44px}
 .mz-rec{border-bottom:1px solid var(--bd);padding:6px 0}.mz-rec dd{margin:0}
 .mz-gap{background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-inline-start:4px solid var(--mz-gap-bd);border-radius:var(--r);padding:10px 14px;margin:10px 0}.mz-gap p{margin:.3em 0}
 .mz-cost{background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-inline-start:4px solid var(--mz-cost-bd);border-radius:var(--r);padding:10px 14px;margin:10px 0}.mz-cost p{margin:.3em 0}
@@ -108,3 +109,178 @@ input[type=text],select{background:var(--s1);border:1px solid var(--bd);border-r
 .mz-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
 .mz-dialog{background:var(--s1);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r);max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:20px}
 .mz-det-row{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--bd)}.mz-det-row dt{min-width:7em}.mz-det-row dd{margin:0}
+
+/* Passion test results: profile cards and the compare view */
+.prof{border-top:1px solid var(--bd);margin-top:12px;padding-top:8px}.prof ul{margin:4px 0 8px;padding-inline-start:20px}.prof p{margin:.4em 0}
+.cmp{margin:24px 0}.cmp-lead{font-weight:700}.cmp-table{width:100%;border-collapse:collapse}.cmp-table th,.cmp-table td{border:1px solid var(--bd);padding:8px 10px;text-align:start;vertical-align:top}.cmp-table thead th{background:var(--s2)}.cmp-table tbody th{background:var(--s1);white-space:nowrap}
+.cmp-cards{display:none}.cmp-cards dl{margin:0}.cmp-cards dl>div{padding:6px 0;border-bottom:1px solid var(--bd)}.cmp-cards dd{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:700px){.cmp-table{display:none}.cmp-cards{display:grid;gap:12px}}
+
+/* Lists that hold cards or rows: no bullet, no indent (the Radar cards showed a stray bullet) */
+.mz-list{list-style:none;padding:0;margin:8px 0}.mz-list>li{list-style:none}.mz-list>li::marker{content:none}
+.mz-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}
+
+.nw{white-space:nowrap}
+
+/* Phone fit (390px): nothing may push the page sideways */
+.mz-filters label{min-width:0;max-width:100%}
+.mz-filters select,.mz-filters input:not([type=checkbox]),.mz-filters textarea{max-width:100%;min-width:0;width:100%;box-sizing:border-box}
+.mz .row{flex-wrap:wrap}.mz .pn{overflow-wrap:anywhere}
+@media (max-width:700px){.mz-filters{display:grid;grid-template-columns:minmax(0,1fr)}}
+
+/* Admin list: a scrollable table on a wide screen, one card per item on a phone */
+.adm-wrap{overflow-x:auto;max-width:100%}
+.adm-table{width:100%;border-collapse:collapse}.adm-table th,.adm-table td{border:1px solid var(--bd);padding:8px 10px;text-align:start;vertical-align:top}
+.adm-table thead th{background:var(--s2)}.adm-table tbody th{background:var(--s1)}
+@media (max-width:700px){
+  .adm-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .adm-table,.adm-table tbody,.adm-table tr,.adm-table td,.adm-table tbody th{display:block;width:100%;box-sizing:border-box}
+  .adm-table tr{border:1px solid var(--bd);border-radius:var(--r);margin:0 0 12px;background:var(--s1);padding:8px 12px}
+  .adm-table td,.adm-table tbody th{border:0;padding:4px 0;overflow-wrap:anywhere}
+  .adm-table tbody th{font-weight:700;font-size:1.05rem}
+  .adm-table td[data-label]::before{content:attr(data-label) ": ";color:var(--mu);font-size:.8rem}
+  .adm-table .nw{white-space:normal}
+  .adm-table .adm-actions{padding-top:8px}
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Fix round: navigation as links, focus that is always visible, 44px targets, phone layout.
+   --------------------------------------------------------------------------------------------- */
+
+/* The menu items are real links now: no underline, no colour change on visit. */
+a.ni{text-decoration:none;color:var(--mu)}a.ni:hover{color:var(--tx)}a.ni.on{color:var(--tx)}
+a.logo{text-decoration:none;color:var(--tx);min-height:44px;min-width:44px}
+.top .ic{display:inline-flex;align-items:center;justify-content:center;min-height:40px;text-decoration:none;color:var(--tx)}
+
+/* One focus ring everywhere, including the dark header and the sidebar (the browser default 1px black
+   used to disappear there while the sidebar got 3px). */
+:focus-visible{outline:3px solid var(--brt);outline-offset:2px;border-radius:8px}
+.top :focus-visible,.side :focus-visible,.bot :focus-visible{outline:3px solid var(--co);outline-offset:2px}
+
+/* Footer with the privacy link */
+.foot{display:flex;gap:14px;justify-content:center;align-items:center;padding:18px 20px 96px;font-size:.85rem;color:var(--mu)}
+.foot a{color:var(--mu);display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+@media(min-width:900px){.foot{padding-bottom:28px;margin-inline-start:220px}}
+
+/* The Arabic line under an English technical name */
+.mz-sub{display:block;font-size:.95rem;font-weight:400;color:var(--mu);margin-top:-2px}
+h2 .mz-sub,h1 .mz-sub{font-weight:400}
+p.mz-sub{margin:.1em 0 .4em}
+
+/* A stat value is text, not a heading */
+.stat{font:600 1.1rem var(--fh);margin:.2em 0}
+
+/* Checkboxes: styled, and a 44px row to tap */
+input[type=checkbox]{accent-color:var(--brt);width:22px;height:22px;min-width:22px;cursor:pointer}
+/* The box stays 22px; the tap area around it is 44px. */
+/* A 44px tap target with a 22px box drawn by the label, so the row keeps its size and the target grows. */
+.mz-check{position:relative;display:inline-flex;align-items:center;min-width:44px;min-height:44px;padding-inline-start:34px;cursor:pointer}
+.mz-check>input[type=checkbox]{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);width:44px;height:44px;min-width:44px;margin:0;opacity:0;cursor:pointer;z-index:1}
+.mz-check::before{content:'';position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:1px solid var(--bd);border-radius:6px;background:var(--s1);pointer-events:none}
+.mz-check:has(>input:checked)::before{background:var(--brt);border-color:var(--brt)}
+.mz-check:has(>input:checked)::after{content:'\2713';position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);width:22px;height:22px;display:grid;place-items:center;color:var(--on);font-size:14px;font-weight:700;pointer-events:none}
+.mz-check:has(>input:focus-visible)::before{outline:2px solid var(--brt);outline-offset:2px}
+/* Every collapsible row on a path page (rejected sources, claims audit) is a 44px tap target. */
+details.pn>summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
+.mz-check{flex-direction:row!important;align-items:center;gap:10px;min-height:44px;font-size:1rem!important}
+
+/* Card completion controls: three stacked rows with a 44px target, grouped under one label. */
+.mz-actions{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.mz-actions label{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;cursor:pointer}
+@media(min-width:700px){.mz-actions{max-width:420px}}
+
+/* Dialog: the close control sits at the top, and the title has room next to it */
+.mz-dialog-top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;position:sticky;top:-20px;background:var(--s1);padding:4px 0 8px;margin:-4px 0 0;z-index:1}
+.mz-dialog-top h2{margin:0;font-size:1.25rem}
+.mz-dialog-close{flex:none;min-width:44px;min-height:44px;font-size:1rem;line-height:1}
+
+/* Radar: the filters toggle on a phone, and 44px targets on every control */
+.mz-filters-toggle{width:100%;margin:8px 0;min-height:44px}
+@media(max-width:700px){
+  .mz-btn,.mz .btn{min-height:44px}
+  .mz select,.mz-filters select,.mz-filters input:not([type=checkbox]){min-height:44px}
+  .mz-toc-b{min-height:44px}
+}
+
+/* XP and achievements */
+.mz-xp{margin:.2em 0 .6em}.mz-xp b{font:700 1.6rem var(--fh);color:var(--brt)}
+.mz-badges{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.mz-badges li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--bd);border-radius:var(--r);padding:8px 12px;opacity:.55}
+.mz-badges li.on{opacity:1;border-color:var(--brt)}
+.mz-badges li b{font-family:var(--fh)}
+.mz-badges li .mz-badge{margin-inline-start:auto}
+
+/* Account: deleting the account is the one destructive action on the site */
+.mz-danger{border-top:1px solid var(--bd);margin-top:16px;padding-top:12px}
+.mz-danger .btn{min-height:44px}
+
+/* Master text keeps its own direction inside a line of the other language */
+[dir=auto]{unicode-bidi:isolate}
+
+/* Sources and rows on a phone: one column, the actions under the name */
+@media (max-width:700px){
+  .mz-srow{grid-template-columns:minmax(0,1fr)}
+  .mz-sact{grid-column:1;grid-row:auto;justify-content:flex-start}
+  .cl{grid-template-columns:96px 1fr 44px}
+  .cl span:first-child{overflow-wrap:anywhere}
+  .hero{padding:8px 0}
+}
+
+/* The completion controls are a fieldset now: no default frame, one clear group */
+fieldset.mz-actions{border:0;border-top:1px solid var(--bd);margin:16px 0 0;padding:12px 0 0;min-width:0}
+fieldset.mz-actions legend{padding:0 0 6px}
+
+/* v14: a phone must never scroll sideways, and nothing may break mid-word */
+.mz-path,.mz-main,.mz-path details,.mz-path section{min-width:0}
+.mz-node-main{min-width:0}
+.mz-node-title{min-width:0}
+ul li bdi,.mz-bits{unicode-bidi:isolate}
+.mz-bits{white-space:nowrap;color:var(--mu)}
+@media(max-width:700px){.mz-bits{white-space:normal;overflow-wrap:anywhere}}
+/* the lessons list: bullets outside, text aligned with the list direction */
+.mz section ul{list-style-position:outside;padding-inline-start:1.2em;margin-inline:0}
+.mz section ul li{margin:.15em 0}
+
+@media (max-width:860px){
+  .mz-path{grid-template-columns:minmax(0,1fr)}
+  .mz-node-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+  .mz-node{height:auto;min-height:76px;padding-block:10px;align-items:flex-start;flex-wrap:wrap;gap:8px}
+  .mz-node-main{flex:1 1 100%}
+  .mz-node .mz-btn{min-height:44px}
+  .mz-phase>summary{flex-wrap:wrap;row-gap:4px}
+  .mz-ph-t{flex:1 1 auto;min-width:0;overflow-wrap:break-word}
+  .mz-toc-b{padding:10px 4px}
+  .mz-gaps summary,.mz-path details>summary{overflow-wrap:break-word}
+}
+
+/* the coding chart on Home: the label gets its own line instead of breaking mid-word */
+@media (max-width:700px){
+  .cl{grid-template-columns:minmax(0,1fr) auto;row-gap:6px;column-gap:8px}
+  .cl span:first-child{grid-column:1/-1;overflow-wrap:normal;word-break:normal;hyphens:none;font-size:.8rem}
+  .cl .bar{grid-column:1}
+  .cl b{grid-column:2;text-align:end}
+}
+
+/* the bottom bar: items may shrink, and a two-line label stays inside its pill */
+.bot .ni{min-width:0;text-align:center;line-height:1.15;overflow-wrap:break-word;padding:6px 4px}
+.bot .ni.on{background:var(--s2)}
+
+/* header controls are 44x44 to the finger */
+.top .ic{min-width:44px;min-height:44px;padding:6px 10px;box-sizing:border-box}
+
+/* an Arabic project brief on the English page: its own RTL block, aligned to its own start edge */
+.mz-ar{unicode-bidi:isolate;text-align:start}
+/* a stat card is as tall as its own text, not as tall as its neighbour */
+.mz-stat-card{align-self:start}
+
+/* Stage 2 of the Passion test: the verdict line above the narrowed three. */
+.s2-verdict{margin:20px 0 6px;font:700 1.05rem var(--fh);color:var(--brt)}
+.s2-verdict p{margin:6px 0 0;font:400 .95rem/1.6 var(--fb);color:var(--tx)}
+
+/* The three dimensions that carried a match, with their share of it. */
+.contrib{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:5px}
+.contrib li{display:grid;grid-template-columns:1fr 84px 40px;gap:8px;align-items:center;font-size:.82rem;color:var(--mu)}
+.contrib .contrib-bar{height:5px;background:var(--s2);border-radius:9px;overflow:hidden}
+.contrib .contrib-bar i{display:block;height:100%;background:var(--brt);border-radius:9px}
+.contrib b{text-align:end;color:var(--tx);font-weight:600}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { requestPasswordReset, signInWithEmail, signInWithGoogle, signOut, signUpWithEmail, updateDisplayName, type Result } from '../../lib/auth'
+import { deleteAccount, requestPasswordReset, signInWithEmail, signInWithGoogle, signOut, signUpWithEmail, updateDisplayName, type Result } from '../../lib/auth'
 import { accountsEnabled } from '../../lib/supabase'
 import { useAuth } from '../../state/authContext'
 import { useMz } from '../../state/useMz'
@@ -16,6 +16,7 @@ export default function AccountPage() {
   const [password, setPassword] = useState('')
   const [edit, setEdit] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [askDelete, setAskDelete] = useState(false)
   const [msg, setMsg] = useState<Result | null>(null)
 
   const run = async (f: () => Promise<Result>) => {
@@ -38,6 +39,25 @@ export default function AccountPage() {
         <button className="btn" disabled={busy} onClick={() => run(async () => { const r = await updateDisplayName(user.id, value); if (r.ok) { setDisplayName(value.trim()); setEdit(null) } return r })}>{t('saveName')}</button>
         {note}
         <p className="row"><Link className="btn g" to="/dashboard">{t('myProgressLink')}</Link><button className="btn g" onClick={() => signOut()}>{t('signOut')}</button></p>
+        <div className="mz-danger">
+          {askDelete ? (
+            <div role="alertdialog" aria-label={t('deleteAccount')}>
+              <p>{t('deleteWarn')}</p>
+              <p className="row">
+                <button
+                  className="btn"
+                  disabled={busy}
+                  onClick={() => run(deleteAccount)}
+                >
+                  {t('deleteConfirm')}
+                </button>
+                <button className="btn g" onClick={() => setAskDelete(false)}>{t('deleteCancel')}</button>
+              </p>
+            </div>
+          ) : (
+            <button className="btn g" onClick={() => setAskDelete(true)}>{t('deleteAccount')}</button>
+          )}
+        </div>
       </div>
     )
   }

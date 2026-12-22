@@ -1,5 +1,319 @@
 {
-  "_readme": "Real opportunities only; this file is empty on purpose. Required per item: id (lowercase letters, digits, dashes), title, organization, type (internship | scholarship | program), country, tracks (master track ids, may be empty), deadline (YYYY-MM-DD or null for no fixed deadline), official_url (https, the organization's own page), last_checked (YYYY-MM-DD, the day a person opened that page, not in the future), level (beginner | intermediate | advanced), mode (onsite | online | hybrid), requirements (list of short texts, may be empty). Optional: city, duration_text (up to 100 characters), summary (up to 600 characters). Items that fail these checks are not shown. See docs/RADAR.md.",
-  "updated": null,
-  "items": []
+  "_readme": "Verified opportunities open to students and fresh graduates in Egypt, checked against each organiser's own page on 2026-12-05.",
+  "updated": "2026-12-05",
+  "items": [
+    {
+      "id": "pwc-etic-jump-start-career",
+      "title": "PwC ETIC Jump Start Your Career Programme",
+      "organization": "PwC Middle East - Egypt Technology and Innovation Centre (ETIC)",
+      "type": "program",
+      "country": "Egypt",
+      "tracks": [
+        "ai",
+        "cloud",
+        "data",
+        "sec",
+        "swdev",
+        "mg"
+      ],
+      "deadline": null,
+      "official_url": "https://www.pwc.com/m1/en/careers/egypt-technology-innovation-centre/etic-youth-academy.html",
+      "last_checked": "2026-12-05",
+      "level": "beginner",
+      "mode": "hybrid",
+      "requirements": [
+        "Final-year university student or fresh graduate",
+        "Studying computer science, computer engineering, information technology, business, management or a related field",
+        "Proficient in English; an extra language is a plus",
+        "Passionate about technology and continuous learning"
+      ],
+      "city": "Cairo",
+      "duration_text": "Bootcamp, then internship, then graduate programme",
+      "summary": "Multi-stage talent programme at PwC's Egypt Technology and Innovation Centre, with ten technical tracks including AI, cloud, data and analytics, cybersecurity, testing and ServiceNow. The page lists the programme as open for submissions and gives no closing date."
+    },
+    {
+      "id": "vois-work-experience-2027-low-code",
+      "title": "VOIS EG Work Experience Programme 2027 - Low Code No Code",
+      "organization": "VOIS (Vodafone Intelligent Solutions) Egypt",
+      "type": "internship",
+      "country": "Egypt",
+      "tracks": [
+        "swdev"
+      ],
+      "deadline": null,
+      "official_url": "https://opportunities.vodafone.com/job/Cairo-VOIS-EG-Work-Experience-Program-2027-Low-Code-No-Code/1462105133/",
+      "last_checked": "2026-12-05",
+      "level": "beginner",
+      "mode": "onsite",
+      "requirements": [
+        "Senior student graduating in 2027",
+        "Fully available and committed for the whole programme, February to July 2027",
+        "Bachelor's degree in computer science, computer engineering or similar",
+        "Excellent communication skills across organisational levels"
+      ],
+      "city": "Cairo",
+      "duration_text": "6 months (February - July 2027)",
+      "summary": "Six-month work-experience internship at VOIS in Cairo on low-code and no-code projects, posted on 1 December 2026 for students graduating in 2027. No closing date is stated on the posting."
+    },
+    {
+      "id": "vois-work-experience-2027-corporate-security",
+      "title": "VOIS EG Work Experience Programme - Corporate Security",
+      "organization": "VOIS (Vodafone Intelligent Solutions) Egypt",
+      "type": "internship",
+      "country": "Egypt",
+      "tracks": [],
+      "deadline": null,
+      "official_url": "https://opportunities.vodafone.com/job/Cairo-VOIS-EG-Work-Experience-Programme-Corporate-Security/1452404033/",
+      "last_checked": "2026-12-05",
+      "level": "beginner",
+      "mode": "onsite",
+      "requirements": [
+        "Senior-year undergraduate, in your second semester during the programme (February 2027 - July 2027)",
+        "Basic understanding of fraud detection and company policies",
+        "Strong interest in due diligence and risk assessment techniques",
+        "Clear communication in Arabic and English"
+      ],
+      "city": "Cairo",
+      "duration_text": "6 months (February - July 2027)",
+      "summary": "Corporate security work-experience placement at VOIS in Cairo covering fraud detection, due diligence and risk assessment, open to senior-year undergraduates. No closing date is stated on the posting."
+    },
+    {
+      "id": "siemens-energy-future-energy-technical-2027",
+      "title": "Future Energy Graduates Program [Technical] - Egypt '27",
+      "organization": "Siemens Energy",
+      "type": "program",
+      "country": "Egypt",
+      "tracks": [],
+      "deadline": null,
+      "official_url": "https://jobs.siemens-energy.com/en_US/CareersMarketplace/FolderDetail/Future-Energy-Graduates-Program-Technical-Egypt-27/307676",
+      "last_checked": "2026-12-05",
+      "level": "beginner",
+      "mode": "onsite",
+      "requirements": [
+        "Bachelor's degree in mechanical, electrical or electromechanical engineering",
+        "Graduated in 2025 or 2026",
+        "Active participation in extracurricular activities and projects during university",
+        "Excellent command of English, spoken and written"
+      ],
+      "city": "Cairo",
+      "duration_text": "12 months",
+      "summary": "Twelve-month technical graduate programme at Siemens Energy, based in Cairo, Alexandria or Beni Suef, with an individual training plan and work across international teams. No closing date is stated on the posting."
+    },
+    {
+      "id": "siemens-energy-future-energy-non-technical-2027",
+      "title": "Future Energy Graduates Program [Non-Technical] - Egypt '27",
+      "organization": "Siemens Energy",
+      "type": "program",
+      "country": "Egypt",
+      "tracks": [
+        "mg"
+      ],
+      "deadline": null,
+      "official_url": "https://jobs.siemens-energy.com/en_US/CareersMarketplace/FolderDetail/Future-Energy-Graduates-Program-Non-Technical-Egypt-27/307678",
+      "last_checked": "2026-12-05",
+      "level": "beginner",
+      "mode": "onsite",
+      "requirements": [
+        "Bachelor's degree in business administration, accounting, finance, marketing, human resources or supply chain",
+        "Graduated in 2025 or 2026",
+        "Active participation in extracurricular activities and projects during university",
+        "Excellent command of English, spoken and written"
+      ],
+      "city": "Cairo",
+      "duration_text": "12 months",
+      "summary": "Twelve-month business-track graduate programme at Siemens Energy in Cairo, Alexandria or Beni Suef for graduates in business, finance, marketing, HR or supply chain. No closing date is stated on the posting."
+    },
+    {
+      "id": "pwc-assurance-coop-summer-2027",
+      "title": "Assurance COOP and Summer Internship Programme 2027",
+      "organization": "PwC Middle East",
+      "type": "internship",
+      "country": "Egypt",
+      "tracks": [],
+      "deadline": null,
+      "official_url": "https://careers.pwc.com/job/Middle-East-Assurance%2C-COOP-and-Summer-Internship-Programme-2027-Middle-East-Midd/1455545833/",
+      "last_checked": "2026-12-05",
+      "level": "beginner",
+      "mode": "onsite",
+      "requirements": [
+        "Currently enrolled in an undergraduate programme in accounting, finance, business or a related field",
+        "On track for a GPA of 3.0/4.0 or equivalent",
+        "Basic understanding of accounting principles",
+        "Fluency in English; Arabic is a plus"
+      ],
+      "city": "Cairo",
+      "duration_text": "6-8 weeks (June - August) for the summer internship; 4-6 months for COOP",
+      "summary": "PwC Middle East assurance internship programme, posted 9 November 2026. The summer internship runs six to eight weeks between June and August and is offered in Cairo alongside other regional offices. No closing date is stated on the posting."
+    },
+    {
+      "id": "pwc-deals-coop-summer-2027",
+      "title": "Deals COOP and Summer Internship Programme 2027",
+      "organization": "PwC Middle East",
+      "type": "internship",
+      "country": "Egypt",
+      "tracks": [
+        "mg"
+      ],
+      "deadline": null,
+      "official_url": "https://careers.pwc.com/job/Middle-East-Deals%2C-COOP-and-Summer-Internship-Programme-2027-Middle-East-Midd/1455551133/",
+      "last_checked": "2026-12-05",
+      "level": "beginner",
+      "mode": "onsite",
+      "requirements": [
+        "Currently enrolled in an undergraduate programme in a STEM or business-related field",
+        "On track for a GPA of 3.0/4.0 or equivalent",
+        "Strong academic performance and eagerness to learn",
+        "Fluency in English; Arabic is a plus"
+      ],
+      "city": "Cairo",
+      "duration_text": "4-6 months for COOP, with intakes in January and August",
+      "summary": "PwC Middle East deals internship programme, posted 9 November 2026. The COOP track runs four to six months with intakes in January and August and is offered in Cairo and Riyadh. No closing date is stated on the posting."
+    },
+    {
+      "id": "auc-mastercard-foundation-graduate-fellowship",
+      "title": "Mastercard Foundation Scholars Program - Graduate Fellowship",
+      "organization": "The American University in Cairo (AUC)",
+      "type": "scholarship",
+      "country": "Egypt",
+      "tracks": [],
+      "deadline": "2027-01-17",
+      "official_url": "https://www.aucegypt.edu/admissions/fellowships/mastercard-foundation-scholars-program",
+      "last_checked": "2026-12-05",
+      "level": "intermediate",
+      "mode": "onsite",
+      "requirements": [
+        "Citizen of at least one African country and currently residing in an African country",
+        "Aged 35 or younger at the time of application",
+        "New graduate degree-seeking student meeting AUC graduate admissions requirements",
+        "Bachelor's degree with a minimum overall GPA of 3.2 on a 4.0 scale",
+        "Demonstrated financial need",
+        "Transfers are not eligible for this fellowship"
+      ],
+      "city": "Cairo",
+      "duration_text": "Duration of the degree, with review every semester",
+      "summary": "Fully funded graduate fellowship at AUC covering tuition, a stipend, a laptop, accommodation for students from outside Cairo, health insurance and student fees. The Fall 2027 Cycle 1 application deadline is 17 January 2027; applications open 22 December 2026. The Spring 2027 cycle closed on 8 November 2026."
+    },
+    {
+      "id": "28digital-master-school-2027",
+      "title": "28DIGITAL Master School (formerly EIT Digital Master School)",
+      "organization": "28DIGITAL Master School",
+      "type": "scholarship",
+      "country": "Europe",
+      "tracks": [
+        "data",
+        "sec",
+        "swdev",
+        "uiux"
+      ],
+      "deadline": "2027-01-31",
+      "official_url": "https://masterschool.28digital.eu/admissions",
+      "last_checked": "2026-12-05",
+      "level": "intermediate",
+      "mode": "onsite",
+      "requirements": [
+        "Complete and suitable bachelor's degree in a relevant field of study",
+        "Proof of English language proficiency",
+        "Non-EU applicants who need a residence permit should apply in Period 1"
+      ],
+      "city": "Europe (several universities)",
+      "duration_text": "2 years",
+      "summary": "Two-year double-degree master in digital technology across European universities, with specialisations that include data science, cyber security, software engineering and human-computer interaction. Period 1, aimed at non-EU applicants, closes on 31 January 2027 at 23:59 CET."
+    },
+    {
+      "id": "mbzuai-msc-fall-2027",
+      "title": "MBZUAI MSc programmes, Fall 2027 intake",
+      "organization": "Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)",
+      "type": "scholarship",
+      "country": "United Arab Emirates",
+      "tracks": [
+        "ai",
+        "ml",
+        "data"
+      ],
+      "deadline": "2026-12-15",
+      "official_url": "https://mbzuai.ac.ae/admissions/graduate-masters-admissions",
+      "last_checked": "2026-12-05",
+      "level": "intermediate",
+      "mode": "onsite",
+      "requirements": [
+        "Degree in a STEM field such as computer science, electrical or computer engineering, mathematics or physics",
+        "Minimum CGPA of 3.0 or 3.5 depending on the programme",
+        "Valid proof of English language proficiency at application",
+        "CV, statement of purpose and two referee recommendations",
+        "Senior-level students may apply with a transcript and submit the final degree certificate after admission"
+      ],
+      "city": "Abu Dhabi",
+      "summary": "Fully funded MSc study in artificial intelligence at MBZUAI in Abu Dhabi for Fall 2027; the Master in Applied Artificial Intelligence is the exception. Most MSc and PhD programmes close on 15 December 2026, while Computational Biology closes on 22 January 2027."
+    },
+    {
+      "id": "mbzuai-global-research-internship-2027",
+      "title": "MBZUAI Global Research Internship Program (MGRIP) 2027",
+      "organization": "Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)",
+      "type": "internship",
+      "country": "United Arab Emirates",
+      "tracks": [
+        "ai",
+        "ml"
+      ],
+      "deadline": "2027-02-28",
+      "official_url": "https://mbzuai.ac.ae/academics/pathway-programs/mbzuai-global-research-internship-program",
+      "last_checked": "2026-12-05",
+      "level": "beginner",
+      "mode": "onsite",
+      "requirements": [
+        "Undergraduate or master's student in a STEM field",
+        "English proficiency: IELTS 6.5, TOEFL iBT 90, PTE 60 or Duolingo 120 unless waived",
+        "University enrollment letter and official transcript",
+        "Statement of purpose and CV",
+        "Open to all nationalities"
+      ],
+      "city": "Abu Dhabi",
+      "duration_text": "4 weeks (7 June - 2 July 2027), fully funded",
+      "summary": "Fully funded four-week AI research residency at MBZUAI in Abu Dhabi, where interns join a faculty research project and nominate three projects in their application. The 2027 cycle opens on 1 January 2027 and closes on 28 February 2027 at 17:00 GST."
+    },
+    {
+      "id": "kaust-fall-2027-admission",
+      "title": "KAUST MS, MS/PhD and PhD admission - Fall 2027",
+      "organization": "King Abdullah University of Science and Technology (KAUST)",
+      "type": "scholarship",
+      "country": "Saudi Arabia",
+      "tracks": [
+        "data",
+        "ai",
+        "ml"
+      ],
+      "deadline": "2027-01-03",
+      "official_url": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines",
+      "last_checked": "2026-12-05",
+      "level": "advanced",
+      "mode": "onsite",
+      "requirements": [
+        "Applying for MS, MS/PhD or PhD entry in Fall 2027",
+        "Fall 2027 admission is open to MS, MS/PhD and PhD applicants"
+      ],
+      "city": "Thuwal",
+      "summary": "KAUST graduate admission for Fall 2027 is open to MS, MS/PhD and PhD applicants. Round 2 applications close on 3 January 2027, with decisions released on 25 February 2027 and the semester starting 29 August 2027."
+    },
+    {
+      "id": "hult-prize-2027",
+      "title": "EF Hult Prize 2027",
+      "organization": "EF Hult Prize Foundation",
+      "type": "program",
+      "country": "Egypt",
+      "tracks": [
+        "mg"
+      ],
+      "deadline": "2027-02-28",
+      "official_url": "https://www.hultprize.org/register",
+      "last_checked": "2026-12-05",
+      "level": "beginner",
+      "mode": "hybrid",
+      "requirements": [
+        "All team members currently enrolled in a degree-seeking programme at a university or college",
+        "Teams of 2 to 4 members",
+        "All members at least 18 years old by 28 February 2027"
+      ],
+      "summary": "Global student startup competition with USD 1 million in seed funding for the winner, run through qualifiers, nationals, a digital incubator, a global accelerator and global finals. Qualifier and open-application submissions close on 28 February 2027."
+    }
+  ]
 }

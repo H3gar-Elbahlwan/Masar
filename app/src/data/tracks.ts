@@ -3,10 +3,25 @@ import type { Bi, Category, Track } from '../types'
 /**
  * Track catalog: the 19 approved tracks in 6 categories (docs/TRACK_CATALOG.md).
  *
- * CONTENT STATUS: DRAFT. Names, descriptions, coding %, weeks, difficulty and RIASEC profiles come from
+ * CONTENT STATUS: DRAFT. Names, descriptions, coding %, weeks and difficulty come from
  * TRACK_CATALOG.md and have not been reviewed by a specialist. Arabic texts for the 13 tracks that are not
  * in the approved prototype were drafted for this milestone and need review by a fluent reviewer.
- * The five tracks that exist in the prototype (net, data, ux, web, mkt) keep their approved prototype values.
+ *
+ * RIASEC PROFILES: the six weights in `v` come from the O*NET 31.0 Database, not from hand authoring.
+ * Source: O*NET 31.0 "Career Interest Types" (career_interest_types.csv, scale OI 0-7),
+ *   https://www.onetcenter.org/dl_files/database/db_31_0_csv/career_interest_types.csv
+ *   Index page: https://www.onetcenter.org/database.html   Licence: CC BY 4.0.
+ * Method: average the OI scores of the two to four O*NET-SOC occupations that represent the track, then map
+ *   that average linearly from O*NET's 1-7 scale onto 0-100: (OI - 1) / 6 x 100, one decimal, half-up.
+ *   That is a linear rescaling of O*NET's own scale, not an official O*NET compatibility score.
+ *   The occupations behind every track, the raw averages and the audit trail are in
+ *   docs/onet-weights-report.md.
+ * Order is [R, I, A, S, E, C] = [practical, analytical, creative, social, driven, organised].
+ *
+ * One collision is expected and is not a mistake: O*NET has no mobile-application occupation, so Mobile
+ * Development is represented by the same occupations as Software Development (15-1252.00 and 15-1251.00)
+ * and the two tracks carry identical weights. Nothing here hides that; the stage-2 questions are what
+ * separate them, since they credit the two tracks separately.
  * This file becomes database content in M5-M7.
  */
 
@@ -46,7 +61,7 @@ export const TRACKS: readonly Track[] = [
     90,
     30,
     1,
-    [2, 4, 1, 1, 1, 3],
+    [41.5, 76.3, 24.0, 14.9, 16.3, 79.5],
     [
       'Programming fundamentals',
       'Data structures',
@@ -68,7 +83,7 @@ export const TRACKS: readonly Track[] = [
     90,
     26,
     1,
-    [2, 3, 3, 0, 1, 2],
+    [28.6, 61.8, 29.6, 20.8, 39.4, 71.4],
     ['HTML/CSS', 'JavaScript', 'React', 'Git', 'APIs', 'Node.js'],
   ),
   t(
@@ -80,7 +95,7 @@ export const TRACKS: readonly Track[] = [
     90,
     26,
     1,
-    [2, 3, 3, 1, 1, 2],
+    [41.5, 76.3, 24.0, 14.9, 16.3, 79.5],
     ['Mobile framework', 'UI layouts', 'State handling', 'APIs', 'App lifecycle', 'Git'],
   ),
   // ---- Network & Infrastructure ----
@@ -93,7 +108,7 @@ export const TRACKS: readonly Track[] = [
     25,
     14,
     0,
-    [3, 2, 0, 1, 1, 3],
+    [53.4, 60.7, 6.9, 20.4, 35.0, 76.1],
     ['TCP/IP', 'Subnetting', 'DHCP & DNS', 'Packet Tracer', 'Wireshark', 'Linux basics'],
   ),
   t(
@@ -108,7 +123,7 @@ export const TRACKS: readonly Track[] = [
     40,
     18,
     1,
-    [3, 3, 0, 0, 1, 3],
+    [51.8, 65.4, 11.8, 19.4, 37.2, 77.8],
     [
       'Virtualization',
       'Cloud service models',
@@ -130,7 +145,7 @@ export const TRACKS: readonly Track[] = [
     60,
     24,
     2,
-    [3, 3, 0, 1, 1, 4],
+    [47.8, 71.4, 11.4, 14.2, 21.7, 80.4],
     ['CI/CD', 'Containers', 'Infrastructure as code', 'Monitoring', 'Linux shell', 'Git'],
   ),
   // ---- Cybersecurity ----
@@ -146,7 +161,7 @@ export const TRACKS: readonly Track[] = [
     35,
     20,
     1,
-    [2, 4, 0, 0, 1, 4],
+    [49.4, 73.4, 10.7, 17.3, 31.7, 78.9],
     ['Network protocols', 'Firewalls', 'VPNs', 'Secure configuration', 'Risk basics', 'Wireshark'],
   ),
   t(
@@ -161,7 +176,7 @@ export const TRACKS: readonly Track[] = [
     30,
     18,
     1,
-    [1, 4, 0, 1, 1, 4],
+    [39.7, 79.3, 8.6, 14.7, 29.7, 84.3],
     [
       'Log analysis',
       'Attack basics',
@@ -183,7 +198,7 @@ export const TRACKS: readonly Track[] = [
     55,
     28,
     2,
-    [3, 5, 1, 0, 1, 2],
+    [45.6, 71.6, 5.4, 17.5, 24.6, 77.2],
     [
       'Vulnerability assessment',
       'Web & network testing',
@@ -201,12 +216,12 @@ export const TRACKS: readonly Track[] = [
     ['Data Analysis', 'تحليل البيانات'],
     [
       'Turn raw numbers into decisions people trust.',
-      'تحوّل الأرقام الخام لقرارات يوثق فيها الناس.',
+      'تحوّل أرقام خام لقرارات الناس تثق فيها.',
     ],
     35,
     16,
     0,
-    [0, 5, 1, 1, 2, 4],
+    [20.9, 81.7, 15.9, 14.7, 38.8, 81.0],
     ['Excel / Sheets', 'SQL', 'Power BI', 'Python (pandas)', 'Statistics', 'Data storytelling'],
   ),
   t(
@@ -221,7 +236,7 @@ export const TRACKS: readonly Track[] = [
     65,
     30,
     1,
-    [0, 5, 1, 1, 1, 3],
+    [19.3, 96.3, 19.8, 11.4, 12.8, 78.5],
     ['Statistics', 'Python or R', 'Data wrangling', 'Modelling', 'Experiment design', 'Notebooks'],
   ),
   t(
@@ -236,7 +251,7 @@ export const TRACKS: readonly Track[] = [
     75,
     36,
     2,
-    [1, 5, 2, 1, 1, 2],
+    [32.6, 99.8, 29.7, 13.8, 18.3, 68.3],
     [
       'Python',
       'Machine-learning concepts',
@@ -252,10 +267,13 @@ export const TRACKS: readonly Track[] = [
     'data-ai',
     ['Machine Learning', 'تعلّم الآلة'],
     ['Teaching computers to find patterns in data.', 'تعلّم الكمبيوتر يلاقي الأنماط في البيانات.'],
-    80,
+    // Vector and coding level changed on purpose: the old [1, 5, 1, 0, 0, 3] at 80 sat inside ds, ai and sw and could never reach the
+    // top 3. This one is experiment-led (investigative + hands-on + exploratory, little routine), and 60 is a coding level the
+    // answers can express (normalised in recommend.ts).
+    60,
     32,
     2,
-    [1, 5, 1, 0, 0, 3],
+    [27.3, 92.3, 20.8, 12.1, 13.3, 78.0],
     [
       'Supervised learning',
       'Unsupervised learning',
@@ -273,12 +291,12 @@ export const TRACKS: readonly Track[] = [
     ['UI/UX Design', 'تصميم تجربة المستخدم'],
     [
       'Shape how products look, feel, and work for people.',
-      'تصمم شكل المنتج وإحساسه وطريقة استخدامه.',
+      'تصمّم شكل المنتج وطريقة استخدامه وإحساسه.',
     ],
     10,
     12,
     0,
-    [0, 2, 5, 4, 2, 1],
+    [28.0, 58.6, 73.8, 20.8, 42.1, 52.1],
     ['User research', 'Wireframing', 'Figma', 'Prototyping', 'Usability testing', 'Design systems'],
   ),
   t(
@@ -290,7 +308,7 @@ export const TRACKS: readonly Track[] = [
     0,
     12,
     0,
-    [0, 1, 5, 2, 2, 1],
+    [36.1, 29.6, 100.0, 25.3, 55.6, 46.0],
     [
       'Composition',
       'Colour',
@@ -309,7 +327,7 @@ export const TRACKS: readonly Track[] = [
     5,
     16,
     1,
-    [1, 1, 5, 1, 1, 2],
+    [42.4, 30.3, 100.0, 19.5, 33.8, 42.1],
     ['Animation timing', 'Easing', 'Composition', 'Storyboarding', 'Audio sync', 'Motion software'],
   ),
   // ---- Digital Media ----
@@ -322,7 +340,7 @@ export const TRACKS: readonly Track[] = [
     0,
     10,
     0,
-    [2, 1, 5, 2, 1, 2],
+    [50.3, 15.9, 72.1, 14.7, 28.0, 45.0],
     [
       'Pacing & storytelling',
       'Audio basics',
@@ -344,7 +362,7 @@ export const TRACKS: readonly Track[] = [
     0,
     8,
     0,
-    [0, 1, 4, 4, 3, 1],
+    [3.7, 27.7, 78.0, 40.8, 66.4, 38.3],
     ['Writing', 'Storytelling', 'Audience research', 'Basic design', 'Basic video', 'Consistency'],
   ),
   t(
@@ -356,7 +374,7 @@ export const TRACKS: readonly Track[] = [
     5,
     10,
     0,
-    [0, 2, 3, 4, 5, 2],
+    [0.4, 46.0, 29.1, 28.1, 83.7, 61.1],
     ['SEO', 'Content strategy', 'Google Analytics', 'Meta Ads', 'Copywriting', 'A/B testing'],
   ),
 ]

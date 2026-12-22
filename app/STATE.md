@@ -85,7 +85,7 @@ New routes under the existing shell (M2 pages and routes untouched): `/paths`, `
 
 ## UI polish round (this round)
 Done in code:
-1. Language and navigation: one side menu (Home, Explore, Paths, Labs, Roadmap, Dashboard), English by default, bottom menu on mobile (Home, Explore, Paths, Roadmap, Dashboard). The MASAR pages no longer force RTL: they follow the language in the top bar (html lang/dir), and all their text comes from `src/lib/mzText.ts` in English and Arabic (auth and validation messages are text keys, translated by the page). Master text is shown as written with `dir="auto"` so English punctuation stays correct inside RTL. Missing `title_ar` shows `title_en` on the Arabic page. Top bar: theme, language, profile icon (to /account). Discover and Radar left the menu (routes still work).
+1. Language and navigation: one side menu, English by default, and a bottom menu on mobile. (The menu has changed since this round; today it is Home, Explore, Paths, Passion test, Roadmap, Radar, Dashboard in the side menu and Home, Explore, Paths, Roadmap, Radar, Dashboard in the bottom bar, with Admin added to both for admins only. Labs is gone.) The MASAR pages no longer force RTL: they follow the language in the top bar (html lang/dir), and all their text comes from `src/lib/mzText.ts` in English and Arabic (auth and validation messages are text keys, translated by the page). Master text is shown as written with `dir="auto"` so English punctuation stays correct inside RTL. Missing `title_ar` shows `title_en` on the Arabic page. Top bar: theme, language, profile icon (to /account). Discover left the menu (its route `/discover` became the Passion test entry in v8); Radar left the menu in that round but was added back as its own menu entry in v7, so Radar IS in the menu (side and bottom bar). The menu is now Home, Explore, Paths, Passion test, Roadmap, Radar, Dashboard (Admin is added for admins only).
 2. Home: "Start in 3 steps" (choose a path, start the first card, create an account).
 3. Path page: name, one sentence built from the file's own numbers, progress bar (empty at 0, no fill), big "Start here" / "Continue" button, sticky phase index, phases as accordions (first open), phase heading = number, title, percent (bdi so direction cannot scramble them), one vertical roadmap line with fixed-height equal-spaced nodes, card row = title, hours, level, verification badge, open button.
 4. Sources in a card: rows with name, channel, instructor, hours (from `duration_minutes_verified`), badge, Open button; primary first, then English, official, lab, additional. Sources with `in_path = false` or rejected sit in a closed section on the card. `unreachable` shows its badge in the main list.
@@ -149,3 +149,264 @@ Changes only to clear the failures reported on v5; no behaviour, master, seed or
 - lint no-control-regex: `// eslint-disable-next-line no-control-regex -- ...` with the reason, on the line in `lib/validators.ts`; the regex is unchanged.
 - package-lock.json: NOT updated. It needs `npm install` with network access, which this environment does not have. The lock in this zip is the old one, so `npm ci` will still refuse until the owner runs `npm install` and commits the new `package-lock.json`.
 - Nothing was run through npm here. Only the stub-based tsc, the node smoke checks and the secret scan were re-run.
+
+## Radar finish pass (v7)
+Done in code, nothing run (no network, and this pass was asked to run nothing):
+- Radar is in the side and bottom navigation (label from `mzText.ts`: Radar / الفرص), before Dashboard; the dashboard button stays. `Layout.tsx`, `ICONS.radar` in `data/content.ts`.
+- Dashboard block: up to two nearest open items whose `tracks` include the known track (picked track, else quiz best match; the default `net` alone does not count). Nothing is rendered when no track is known or nothing matches. Built from `nearestForTrack` in `lib/radar.ts`, which reuses `filterOpportunities`, `fitsTrack` and the existing deadline helpers; links to /opportunities ("See all"). Items with no fixed deadline count as open and sort after dated ones.
+- Plural: "You finished 1 card." / "N cards." and in Arabic كارت واحد، كارتين، 3 to 10 كروت، 11 and more كارت.
+- Tests updated for the new strings (menu now has seven items; the "1 card" text) and two cases added to `radar.test.ts` for `nearestForTrack`.
+- Seed: NOT replaced. The file is still the empty one; waiting for the attachment, to be placed byte for byte.
+
+## Passion test, Labs removal, seed (v8)
+Nothing was run through npm (no network; this pass was asked to run nothing). Read-only node checks only (listed at the end).
+- Seed: `src/data/radar/opportunities.seed.json` replaced byte for byte by `egypt-opportunities-seed-final.json` (cmp identical; 13 items, updated 2026-12-05). With the existing validation 10 items pass and 3 are hidden: mbzuai-msc-fall-2027 and kaust-fall-2027-admission (duration_text is an empty string), hult-prize-2027 (city and duration_text are empty strings). The validator treats an empty string as "present but invalid". Neither the seed nor the validator was changed; decision pending (either remove the empty keys in the seed, or let the validator treat "" as absent).
+- Labs: sidebar entry replaced by "Passion test"; routes `/labs` and `/labs/networking` removed (now the 404 page); the "Try the lab" button on the Networking track page removed. Files `Labs.tsx`, `LabPlayer.tsx` and the lab state in AppProvider stay on disk, unreachable. The bottom bar never had a Labs entry and still has no Passion test entry (6 items already). The MASAR card pages still show the master's own "Practical lab" text (curriculum data, not the Labs section).
+- Passion test: `content.ts` held 6 questions (not 9); it now holds 24 in four angles of 6 (free, lose track of time, taught yourself, refuse for money). Same shape, 3 options, 6 weights, one comfort-with-code question; `recommend.ts` untouched. Angle 4 options describe what the student would refuse, so their weights point to the opposite tastes (no negative weights). Intro screen (title, basis line, Start) added to `Quiz.tsx`. Strings through `mzText.ts`: Passion test / اختبار الشغف for nav, intro and results title.
+- Results: profile card under each of the three tracks (`TrackProfileCard`), compare view (`TrackCompare`: real table on desktop, three stacked cards under 700px, one DOM block each), data in `src/data/trackProfiles.ts` keyed by master id; quiz ids map to master ids through `src/data/trackIds.ts` (also used by `radar.ts`).
+- Compare rows: Work environment, Alone or team, Pace and On-call or shifts come from the facts in `env` and show "Not stated in the profile" where the brief did not state them. "Creative or analytical" is read from each track's own interest profile (gap between the A and I values). "Biggest challenge" is `people_struggle`.
+- Legacy expectations: `recommend.legacy.cases.json` and `recommend.catalog.cases.json` regenerated with 12 full 24-answer sheets (all A, all B, all C, ABC cycle, reverse cycle, 7 seeded random) and expected values produced by the unchanged engine. The legacy file is no longer prototype parity (its note says so). The coding-comfort test finds the coding question by its data instead of using index 5.
+- Tests: `passion-test.test.tsx` added (structure, no track names in questions, one answer pattern per track, profiles, compare view, Labs gone); `labs.test.tsx` removed (its page is unreachable); `quiz`, `routing`, `language`, `masar-pages` tests and the `answerQuiz` helper updated for 24 questions, the intro screen and the new nav.
+- Read-only checks I did run: the real `recommend()` over the 19 answer patterns (19 of 19 in the top 3); profiles cover all 19 master ids and map from all 19 quiz ids; no track name appears in any question or option text; build-check; secret scan; `radar.test.ts` in node with a small stand-in for vitest (30 passed). NOT run: `npm run typecheck`, `build`, `lint`, `test`, and no TSX file was compiled or rendered.
+
+## Fix pass on v8 (v9)
+Nothing was run through npm. Read-only node checks only (end of this section).
+1. Seed: `opportunities.seed.json` replaced byte for byte by `egypt-opportunities-seed-v2.json` (cmp identical). Read-only check with the existing validation: 13 items, 13 valid, 0 rejected.
+2. Tests: `masar-pages.test.tsx` now has a test that `/opportunities` renders all 13 seed items with an https "Official page" link (it switches the deadline filter to All, because the default hides items whose deadline has passed), plus a unit test of the empty state using an injected empty list (`RadarView` is now exported from `RadarPage.tsx`; the default export still reads the seed). `language.test.tsx`: the quiz test now checks the intro, the first of the 24 questions and its options in Arabic, answers all 24, and checks the results page; `answerQuiz` finds the Start button in both languages.
+3. Reachability (only `content.ts` changed; `tracks.ts` and `recommend.ts` untouched): option weights rebalanced by a constrained search. Every weight moved by at most 1, no option lost its main dimension, every option keeps at least two weighted dimensions, weights stay 0 to 3. Comfort-with-code values changed from 0.9/0.5/0.1 to 0.65/0.3/0. Results with the real engine over 40,000 seeded random sheets: top share data 38.8%, mobile 38.9%, soc 31.2%, ai 33.5% (was mobile 59.7%); gd 3.4%, ds 4.6%, nsec 11.1%. `ml` still never appears in uniformly random answers (0.0%): it sits between ds and ai in the track vectors, so only a deliberate pattern reaches it. All 19 tracks reach the top 3 for a deliberate pattern (19 of 19 with the real engine). A first search that ignored meaning was rejected because it scrambled the options (37 of 72 lost their main dimension). `recommend.legacy.cases.json` and `recommend.catalog.cases.json` regenerated again.
+4. `sec` profile rewritten to the master (firewalls, VPN, IDS/IPS); the mismatch comment is removed; its compare row now shows "Office" for the environment and "Not stated" elsewhere. A test checks it mentions firewall, VPN and IDS/IPS and not policy.
+- Tests added: the pattern table (new patterns), a seeded guard that no track exceeds 45% of top 3 results over 20,000 random sheets, the sec test, the two Radar tests.
+- Read-only checks run: real `recommend()` on the 19 patterns and on 40,000 random sheets; Radar seed validation; build-check; secret scan. NOT run: `npm run typecheck`, `build`, `lint`, `test`.
+
+
+## v9 fix pass 2 (v10)
+Nothing was run through npm. Node ran outside the repo only to compute numbers (listed at the end).
+1. Ranking: `recommend()` sorts on the raw match; the rounded 40-97 index is for display only (clamp kept; stable sort keeps catalog order for exact ties). The repro answers now show cloud, pen, devops (all 97%) in raw order; the old code showed net, cloud, nsec because it sorted on the rounded value.
+2. ML: `tracks.ts` only, ml only: vector [1,5,1,0,0,3] to [3,5,3,1,1,0], coding level 80 to 60. Cosine to ds 0.735, ai 0.894, sw 0.817 (was above 0.95). No other track vector or level changed.
+3. Coding penalty: chose to NORMALISE in the engine (comfort value divided by the highest value any answer can express, `MAX_CODING`), not to rescale the tracks' c values. Why: the answers can only say 0.65, 0.3 or 0, and the track levels (0-90) are a property of the tracks; rescaling every track would touch data you asked me to leave alone, and the engine fix stays correct if the answer values change.
+4. Because normalising lifts code-heavy tracks (mobile reached 55% of top 3 results), the option weights were retuned once more with the same limits (each weight moved by at most 1 from the v9 value, the main dimension of every option unchanged, 2+ weighted dimensions, 0-3). Cases files regenerated.
+5. Radar: table `opportunities` (0003) with the seed loaded and RLS (read for everyone, write for admins via `is_admin()` from `admin_users`; profiles has no admin flag). One data layer `opportunitiesRepo.ts` (database store and an in-memory store). Radar page and dashboard block read from it; the JSON is seed only. Admin screen `/admin/opportunities` (list, add, edit, delete, same validator), admin-only menu entry. `AuthProvider` moved up to wrap the whole shell so the menu can know about admins. Radar tests use the in-memory store with fixtures in the test files; one test keeps checking that the seed file is valid for the table.
+6. Stray bullet: `.mz-list` had no style at all; it now has `list-style: none` and no indent.
+7. `scripts/simulate-recommend.ts` (`npm run simulate`): 200,000 seeded random answer sheets over the real `recommend()`, prints top-3 and first-place rate for all 19 tracks.
+- Numbers computed with node on a copy outside the repo: 200,000 sheets, real engine: top-3 rate highest mobile 44.2%, lowest gd 2.0%, ml 8.4% (was 0.0%), every track appears; all 19 deliberate patterns reach the top 3.
+- NOT run: `npm run typecheck`, `build`, `lint`, `test`, the migration, the admin screen against a real database. Tests added or changed are unexecuted.
+
+## v10 fix pass 3 (v11)
+Nothing was run (no node, no npm, no tests); every change below was made by editing files only.
+1. Display index: unchanged (whole number 40 to 97, clamp kept, order from the raw match). Only notes added: `docs/TECHNICAL_ARCHITECTURE.md` (the engine step) and `docs/DECISION_LOG.md` D15. The cases files were NOT regenerated.
+2. The legacy test block is renamed ("regression snapshot of the legacy cases ... no longer prototype parity") and the `_note` of `recommend.legacy.cases.json` now says the expected values were regenerated from the current engine (only that string changed). `DECISION_LOG.md` D16: C6 parity can no longer be shown with the 24-question test.
+3. `docs/TRACK_CATALOG.md`: Machine Learning coding level 60 and vector [3,5,3,1,1,0] (list line, vector table row, a short note). The older STATE.md paragraph that said Radar left the menu is corrected.
+4. Admin: `useAdminStatus()` returns loading, admin or not-admin, so the page shows "Checking your access..." while waiting. The form lists all failures at once through the new `checkOpportunity()` (the empty-id message no longer starts with ": "; the Radar's own list keeps one reason per row and labels an empty id `#0`). Admin entry also in the mobile bottom bar, for admins only. The `is_admin` answer is asked once per user per page session (`src/lib/adminCache.ts`, shared by every component, cleared on sign-out; a failed question is not cached).
+5. `src/test/admin-rpc.test.tsx` goes through the real `supabase.rpc('is_admin')` call of the hook with a fake client (no override): one call for two components, loading then admin, not-admin, cache across mounts, failure not cached, signed-out asks nothing, admin screen loading state. `docs/SUPABASE_SETUP.md` notes that the `card_progress` grant was checked by hand on the real project (stated by the owner; I did not check it).
+6. Removed from `AppProvider` and the context: the sample opportunity list, the `opp` filters and `setOpp`, `today`, and the `now` and `opportunities` props; deleted `src/data/opportunities.ts`, `src/lib/opportunities.ts`, `src/lib/opportunities.test.ts` and the M2 `Opportunity` types; the test helper no longer takes them. Migration `0004_saved_opportunities_fk.sql`: removes orphan saved rows, adds the foreign key to `opportunities(id)` on delete cascade, and an index. Empty header cells in the admin table and the compare table now hold a visually hidden label; the two date columns are `nowrap`.
+7. `recommend()` throws a clear error for an empty answers array, an answer that is not an integer in range, and more answers than questions. The old test that expected `recommend([])` to work was replaced by tests for the new errors.
+- Not run: `npm run typecheck`, `build`, `lint`, `test`, the migrations, anything against a real database. All new and changed tests are unexecuted.
+
+## v11 fix pass 4 (v12)
+Nothing was run (no npm, no network); files were edited only.
+1. `passion-test.test.tsx`: the compare-view test now expects 4 `th[scope="col"]` (3 tracks + the hidden corner label) and, through a small `trackHeaders()` helper that ignores the corner cell, 3 track headers; the results-page test expects 3 track headers through the same helper. The header change in `TrackCompare.tsx` was not reverted.
+2. Radar on a phone: inside `.mz-filters` every select, input and textarea is `width: 100%; min-width: 0; max-width: 100%`, labels may shrink, and under 700px the filter form is a single-column grid; `.mz .row` wraps and `.mz .pn` breaks long words. Not measured in a browser.
+3. Admin list: the table lost the `cmp-table` class (which is hidden under 700px). It sits in a horizontally scrollable wrapper and now has the columns title, id, organization, type, country, deadline, last checked and actions. Under 700px each row becomes a card with the label in front of each value and Edit and Delete at the bottom. New text key `adminColId`. Not tried at 390px in a browser.
+4. `vercel.json` at the repo root with the SPA rewrite (same content as given, pretty-printed); no build settings were added, so the output stays Vite's default `dist`.
+5. Leftovers: the legacy test case name now reads "matches the regression snapshot of the current engine for $name"; the old Labs menu sentence in this file is rewritten to describe the current menu.
+
+## v13 fix pass 5 (v12 + first pass + second pass, run with npm)
+This pass is the first one that was actually run: `npm install`, `npx tsc -b`, `npm test`, `npx vite build`, plus `node scripts/build-check.mjs`. Numbers below are real output, not estimates.
+
+**Result: 250 tests in 16 files pass; `tsc -b` clean; `vite build` succeeds only with `--minify false`.**
+The default minified build dies with `Bus error` (exit 135) after ~148 modules on this machine (about 1 GB RAM, 1 core): the minifier runs out of memory. The same source bundles fine unminified, so the code is valid and the production minified build was NOT verified here.
+
+### First pass, 11 items
+1. Root URL: `AppRoutes` sends `/` to Home. A signed-out visitor never lands on Opportunities. `routing.test.tsx` asserts it.
+2. Arabic coverage: see C below (the two lists overlap).
+3. Phase label: `numOf()` in `PathPage` labels only genuine prerequisite phases; numbered phases show their number and named phases their name. `src/data/master/displayNames.ts` holds Arabic names for all 77 phases that had none and for the six tracks.
+4. Roadmap: removed from the side menu and the bottom bar, both routes blocked with a not-found page, `src/pages/Roadmap.tsx` deleted, `src/test/progress.test.tsx` deleted with it.
+5. Passion test 24 to 12: `QUESTIONS` cut to the 12 original indices 0,1,4,6,7,8,13,16,17,18,20,21. Scoring, weights, track vectors and the engine untouched; `recommend.catalog.cases.json` and `recommend.legacy.cases.json` regenerated. Distribution over random sheets: mobile 41.0%, sw 33.6%, data 28.9%, web 25.8%, cloud 21.4%, net 18.9%, ai 16.8%, ds 15.2%, pentest 12.4%, soc 11.7%, sec 10.9%, devops 10.4%, ml 8.6%, uiux 6.1%, video 5.8%, dm 5.2%, cc 4.4%, mg 3.0%, gd 1.8%. All 19 tracks reachable; no collapse toward one set.
+6. Responsive pass: 44px targets, tables to cards, single-column rows, sticky dialog close, no fixed-width overflow (appended rules in `src/styles/index.css`). NOT checked in a browser at 390px or 1280px; jsdom has no layout, so this is code only.
+7. XP and achievements: `src/lib/xpModel.ts` (card 20, lab 75, quiz 50, phase 100), `src/lib/xpRepo.ts`, `src/state/XpProvider.tsx`, bar and badges on the Dashboard. Migration `supabase/migrations/0005_xp_results_delete.sql`: `xp_events` keyed `(user_id, item)` so an item cannot be awarded twice (`onConflict ... ignoreDuplicates`), RLS scoped to `auth.uid()`, `quiz_results`, and `delete_my_account()`. Signed-out users keep device storage. The migration was not applied to a real project.
+8. Privacy: `/privacy`, bilingual, linked from the footer, describes what is collected, that it lives in Supabase, who can see it, and how to delete the account (the button is on the Account page and calls `delete_my_account()`).
+9. Data Analysis resources: six sources added (Excel, Power BI, SQL, Python, the Alex the Analyst bootcamp, and the pandas notes labelled free personal practice, not an official course), each attached to the card where it belongs. All six are `verification_status: candidate` with a note that the link could not be opened from this environment. Counts updated: total_sources 827, data.sources 25, data.status_sources {verified 18, partial 1, candidate 6}; `node scripts/build-check.mjs` prints "Differences vs counts: none".
+10. Flutter local DB: `mobile.p3-07` names SharedPreferences and Hive and says when to use each; `mobile.p3-06` offers Hive for structured local storage.
+11. Hours badge: removed from the card view.
+
+### Second pass, items A to Q
+A. Path totals: `pathCardIds`/`pathCardCount` are the one list. The tile, the page header and the progress line all read from it, so net shows 70 in all three (63 individual rows plus the 7 cards of the shared phase-0 module). Test added in `src/test/paths-and-result.test.tsx`.
+B. Saved result: `src/lib/resultModel.ts` and `src/state/useSavedResult.ts` keep the result in the account when signed in and on the device otherwise; `Results` renders the saved result instead of redirecting. Test added (finish, unmount, open `/results`, same three tracks).
+C. Arabic: every fixed label translated (`mzText.ts`, `displayNames.ts`), the radar track filter and the path and track labels are Arabic, and a card whose body is English-only shows a note at the top in Arabic mode. The 484 card bodies themselves are still English (see the list at the end).
+D. Home: the orphan "Optional. You can explore freely without it." is rewritten (`opt`) in both languages.
+E. The internal gap-record note is gone from `pathsSummary`.
+F. Sign-up and device wording now match the real behaviour: the account saves progress, and signed out it stays on this device.
+G. Radar on a phone: filters collapse behind a toggle so results start on the first screen, loading has a retry, a filtered-empty result has a message and a reset, the "saved only" control is a styled 44px checkbox, and selects and actions are 44px.
+H. Details dialog: close control at the top, background scroll locked while it is open.
+I. The Passion test is in the bottom bar as well as the side menu.
+J. Navigation is real links with `href` and `aria-current`; unknown routes render a not-found page.
+K. Source titles, channels and instructors are isolated (`dir="auto"`, `bdi`).
+L. Arabic plurals for hours ("3 ساعات"); the MASAR pages use one register (Egyptian) in the Arabic copy.
+M. Accessibility: h2 on cards instead of jumping to h3, stat values are no longer headings, the language switch has an accessible name, `aria-current` on the active item, one 3px focus ring everywhere, and only one menu is in the page at a time (the duplicate zero-sized navigation is gone).
+N. Performance: every screen is its own lazily loaded route chunk; `vercel.json` serves `/assets` immutable and `index.html` no-cache; fonts cut from four families to two with a non-blocking load. The master data chunk is still large (2.65 MB raw, 351 KB gzip).
+O. `net.f01`: the duplicate `(03, 04)` lesson row is removed; `lessonRows` dedupes and falls back to the source title.
+P. Dates are formatted per locale (`src/lib/dates.ts`).
+Q. Card completion: the three controls are a `fieldset` with a legend, stacked, 44px targets.
+
+### Not done, and why
+- `npm run build` cannot complete here: the minifier bus-errors (see the top of this section). `tsc -b` is clean and `vite build --minify false` succeeds.
+- The 484 card bodies are still English in Arabic mode. Translating them is a separate pass; the fixed labels are translated and each English-only card carries a note.
+- The five YouTube playlists and the pandas notes link were not opened from here (the fetch returned no readable content), so they are `candidate`.
+- Migration 0005 was not applied to a real Supabase project, so the RLS policies, the grants and `delete_my_account()` are unexecuted.
+- Nothing was verified in a browser: no 390px or 1280px visual check, no keyboard or screen-reader run. The tests are jsdom only.
+- An unknown route shows the not-found page, but the hosting rewrite still answers HTTP 200; a real 404 status needs server-side handling.
+
+## v15 fix pass 6: full Arabic card bodies and English project briefs (run with npm)
+Numbers are real output. `npm test` 253 tests in 17 files pass, `tsc -b` clean, `node scripts/build-check.mjs` prints "Differences vs counts: none". `npm run build` still exits 135 with Bus error at the minifier (this machine); `vite build --minify false` exits 0.
+
+### Arabic card bodies
+Every reader-facing body field now has Arabic beside the English. The English is untouched: the Arabic lives in `*_ar` fields, and `CardView` reads the Arabic when the reader is in Arabic mode and falls back to the English only where no Arabic exists.
+- 153 cards received new Arabic text: 144 `practical_lab.description_ar`, 142 `completion_criterion_ar`, 133 `assessment_ar`. The other 331 cards already had Arabic in those fields in the source file.
+- 208 source-note lines (`arabic_primary.text_ar`, `english_alternative.text_ar`, `official_documentation.text_ar`, `lab_resources.text_ar`, `additional_resources.text_ar`), so "Jeremy's IT Lab (candidate; v1.1 era, not opened)" and the blueprint lines are Arabic too.
+- The cost box was still English inside Arabic cards and is now translated: 120 lines (`estimated_cost_before_start_ar`, `free_route_gives_up_ar`, `after_lab_ar`, `secrets_rule_ar`, `optional_paid_variant_ar`) plus 24 flags (`flags_ar`, one per line).
+- Translation rules applied: English technical terms stay as the term with a short Arabic explanation around them, in the same Egyptian register the rest of the app uses.
+- The "this part is still English" note now appears only where a field genuinely has no Arabic; with these changes it appears nowhere. Verified in a headless browser on 40 cards across all 19 tracks (0 showed English prose or the note) and in the data on all 484.
+
+### English project briefs
+- 44 project briefs translated from the Arabic into English (`name_en`, `description_en`, `criteria_en`, `cost_note_en`). The 18 others were already written in English in the file and were left untouched.
+- `/paths/<track>` shows the English brief in English mode and the Arabic one in Arabic mode. The "This project brief is written in Arabic" line is now a fallback that never appears.
+- Checked in a headless browser: the Projects section of /paths/data in English mode contains 0 Arabic characters.
+
+### Deliberately left in English
+- Source titles, channel names and instructor names (they are the source's own name).
+- Organisation and opportunity names, as instructed.
+- Internal references that were being rendered to readers (`cloud.p2-01#azure-lab` style ids in `optional_paid_variant`, `paid_only_alternative_outside_path` in flags). Those are not sentences; the cost box now skips a value that is an internal reference or a data code instead of showing it. The data itself was not changed.
+
+### Guards added
+- `scripts/ar-status.mjs` prints, per track, how many cards still lack Arabic in each field (all zeros now).
+- `src/test/arabic-bodies.test.tsx` fails the suite if a card body, source note, cost line or project brief loses its Arabic or English coverage.
+
+## v16 (last round before handoff)
+
+- Card bodies read in the reader's language both ways: 210 cards kept Arabic in the base fields and English in
+  `*_en` (all 210 translated, `practical_lab.description_en`, `completion_criterion_en`, `assessment_en`), and
+  `pick()` in CardView/CostBox now falls back in both directions instead of assuming the base field is English.
+- The "This project brief is written in Arabic." note is driven by whether the shown brief actually contains Arabic
+  (was driven by the presence of `description_en`), so it no longer prints on the 24 English-only briefs.
+- Gap and resolution notes written in Arabic only do not print as Arabic prose on the English page; it says
+  "Recorded in Arabic only in the audit file." The 74 Arabic-only gap texts and 7 Arabic-only source-note lines are
+  still untranslated in the file.
+- Cloud phase names filled (10 phases, en + ar), so /paths/cloud shows names instead of `cloud.phase.N`.
+- Prerequisite phases no longer stack the "تمهيدي" label in front of their own name.
+- A prerequisite that is a shared module shows "Net Foundation", not `shared.net-foundation`.
+- `title_ar` added for sec.p0.secfound and soc.p1.fundamentals.
+- /privacy dates use Latin digits in both languages (one numeral system).
+- 44px tap targets: logo link, card checkboxes (`.mz-check` wrapper), phase and gap summaries, footer links.
+- `.mz-bits` wraps below 700px, so /cards/ds.p1-01 measures 390/390 at 390px.
+
+### v16 follow-up
+
+- The project note is shown only on the English page above a brief that really is Arabic, so Arabic mode never
+  prints it above an Arabic brief.
+- A gap note written in Arabic is kept, quoted right-to-left under an English label, instead of being replaced by
+  a pointer to the audit file.
+- The card checkboxes are 44x44 tap targets with a 22px box drawn by the label, and every `details.pn>summary`
+  row (rejected sources, claims audit) is 44px tall.
+
+### v17: the gap/audit surface leaves the visitor UI
+
+The gap and audit notes are internal build records addressed to the builder, so they no longer render anywhere a
+visitor can see them. The data keeps everything: `gap.texts`, `gap.present`, `cardGap`, `levelGaps`,
+`noArabicSource` and the JSON are untouched.
+
+- CardView: no GapBox, no gap badge, no "no verified Arabic source" note.
+- PathPage: no "Gaps in this path" section.
+- parts.tsx: GapBox, ResolutionNote and their helper are gone; CostBox is unchanged.
+- mzText: the gap strings are still in the file and now unused.
+- Tests: the two gap-candidate rendering tests are removed and replaced by two that assert the surface is absent.
+
+### v18: the review state leaves the visitor UI
+
+Hagar does not want a visitor seeing our review state. The data keeps all of it; only the rendering changed.
+
+- No verification-status badge anywhere (Badge component deleted): card row, source row, card page.
+- No coverage label (cov_full / cov_partial / cov_none / cov_not_rated) on the card page.
+- No source-note prose (english_alternative.text and friends), no raw missing-source ids, no "sources outside
+  this path" panel, and no reviewer note inside the lesson list. The lesson list keeps the lesson and episode
+  positions only.
+- Rejected and unreachable sources never render and are not counted: `isVisibleSource` in the model layer, applied
+  in CardView and in the /paths source count (827 -> 800).
+- Path pages no longer print the rejected-sources or claims-audit records.
+- Card ids inside recommendation prose are stripped at render time (`stripRefs` in PathPage), so
+  "Real Azure version of cloud.p2-01: ..." reads "Real Azure version: ...".
+
+### v19: two recommendation strings rewritten in the owner's words
+
+- cloud.opt.17.reason: "Which labs are free is not stated in the source." (was "...was not confirmed (is_free unknown).")
+- cloud.opt.13.name: "...6+ months hands-on recommended; 125 USD fee..." (dropped "verified")
+Both in masar-master-merged.json and masar-master.json. No Arabic counterpart exists for either string.
+29 printed strings still carry audit wording (listed in the v19 report); they were left for the owner to decide.
+
+### v20: enums read as words, and the owner's rewrites
+
+- `kind` on optional records is mapped through kindKey (paid_lab, free_lab, lab_platform, certification, course,
+  video, book, docs) and anything unmapped is title-cased, so no underscore reaches a page.
+- A source whose instructor is "not confirmed" or "unknown" prints no Instructor line at all.
+- Hidden optional records (free status unknown, so we do not recommend them): ml.opt.01, ai.opt.01,
+  devops.opt.res-killercoda. ml's optional panel is now empty and says so.
+- Rewritten: cloud.p0-02 free route, pentest.p7-04 lab, the six video optional reasons, the six swdev labs and the
+  eight swdev assessments, in English and in their Arabic counterparts.
+- Still open for the owner: six swdev cost.optional_paid_variant strings that are Arabic-only (so the English page
+  shows Arabic) and that name the field optional_outside_path; swdev.opt.13.reason names source_id.
+
+### v21: last code round
+
+- swdev cost.optional_paid_variant: English base + Arabic `_ar`, both rewritten, on all six cards that carry it
+  (p2-01, p2-02, p2-03, p3-02, p5-03, p8-03; the owner listed five, p3-02 carries the same string).
+- swdev.opt.13.reason rewritten.
+- kind labels: mapped kinds stay bilingual; unmapped kinds are sentence case ("Paid software or certification"),
+  and paid_or_unverified reads "Paid", free_alternate_or_unverified reads "Free alternate".
+- New test: no lowercase snake_case token may appear in the text of any path page or card page.
+- Content measurement for the owner: 652 printed strings still read Arabic in English mode. Source titles 373,
+  source channels 129, source instructors 58, optional records 79 (names 23, reasons 35, cost notes 21),
+  cc card titles 8, cc phase names 5. Labs, criteria, assessments, cost lines, flags and projects: 0.
+
+
+## Round: Passion test stage 2, a delete that deletes, and the Arabic copy pass (this round)
+
+Done:
+1. Stage 2 of the Passion test (`src/data/stage2.ts`, `src/lib/stage2.ts`, `src/pages/Stage2.tsx`, route `/results/narrow`). 12 questions from the approved specification v2, four plain options each, bilingual, two per family, and only the families the three actually span are served: one family gives 2 questions, two give 4, three give 6. The counter and the opt-in copy follow the real number ("Question 3 of 4", "a few more questions"). Offered on `/results` after the three, never forced; "Keep my three" declines, "Stop here and keep my three" keeps the three and saves what was answered, and the results page offers to pick it up again at the next unanswered question. Scoring is direct credit, +1 to the option's track, only for the three; no cosine, no coding penalty, and stage 1 keeps its own result and fit index. Stage 2 always settles on exactly one track (the doctor's requirement): most points first, then the stage-1 fit index highest first, then the track's order in the catalog, so the same answers always give the same track whatever order the three arrive in. After stage 2 that track is the result; the other two are listed under it as secondary, not as numbered results. The quarter-of-the-questions threshold from the earlier specification is gone: with one track always declared it decided nothing. State is saved with the result (answers, status, points next to the three), on the device.
+2. Delete account: see `docs/DELETE_ACCOUNT.md`. New Edge Function `supabase/functions/delete-account`, new migration `0006_delete_account_hard.sql` (the SQL function now reports how many auth users it removed), new `src/lib/accountDelete.ts`. The app reports a delete only when the server confirmed it, then clears the device copies and signs out; otherwise it says nothing was deleted and keeps the session.
+3. Arabic copy pass: 69 rows of the approved rewrite applied to `mzText.ts`, `locales/ar.json`, `trackProfiles.ts`, `tracks.ts` and `Privacy.tsx`, plus the 13 first-stage quiz rows applied on Hagar's later instruction (wording only: no count, weights, order or scoring changed). `src/data/content.ts` keeps every English string and every weight exactly as it was.
+4. Tests: `src/lib/stage2.test.ts` (18), `src/lib/resultModel.test.ts` (6), `src/lib/accountDelete.test.ts` (7), `src/test/stage2.test.tsx` (7), and two in `src/test/preferences.test.tsx` for the language default. One existing expectation changed: `src/test/language.test.tsx` asserted the old Arabic results heading.
+
+Checks run here: `npm install`, `npx tsc -b` clean, `npm run build` clean (one chunk-size warning that was already there), `npx vitest run` 293 passed in 21 files (was 253 in 17), `npx eslint` clean on every file this round touched. Two lint errors remain in `src/state/XpProvider.tsx`, which this round did not touch. The longer "send reset link" button was rendered with the real stylesheet at 320px and 390px: it wraps inside the button at 320px and stays on one line at 390px, with nothing clipped. The results page was rendered in headless Chrome at 390px for the narrowed and the stopped states, and the stage-2 screen in Arabic at 390px with four options and the "of 4" counter.
+
+Not done, and why: stage 2 is not stored in the account (needs the `s2` column described in `docs/DELETE_ACCOUNT.md`), and the Edge Function was written but never deployed or run, so the delete path is unproven against a real Supabase project.
+
+## Language default: checked, not changed
+
+The app already opens in English on a first visit: `index.html` is `<html lang="en" dir="ltr">` and the language comes from `loadPreference('lang', SUPPORTED_LANGUAGES, 'en')` in `src/state/AppProvider.tsx`, so with nothing saved the fallback is English. The live site answers in English to a request with no saved data, and a fresh browser profile shows the English home page. A visitor who used the toggle keeps their choice, because the toggle writes `masar.lang` and the first read returns it.
+So nothing was changed here. Two tests now pin both halves: a first visit is English and LTR, and a saved Arabic choice is still respected. If the site ever has to ignore a saved choice and always start in English, that contradicts keeping the visitor's choice and needs a decision first.
+
+## Round: O*NET weights and the explainable score
+
+What changed:
+1. `src/data/tracks.ts`: the six RIASEC weights per track are now O*NET 31.0 numbers on a 0-100 scale (linear rescale of O*NET's own 1-7, `(OI - 1) / 6 x 100`, one decimal). The source URL, the method, the occupation codes and the caveat are in the file comment. Mobile Development and Software Development carry identical weights because O*NET has no mobile-occupation row; the comment says so and stage 2 separates them.
+2. `src/lib/recommend.ts`: no cosine, no coding penalty. The student's six sums are normalised by their largest dimension, then for each track
+   `score = sum(student_i x weight_i) / sum(weight_i) x 100`, which is the compatibility percentage. Every dimension keeps its contribution `student_i x weight_i`, and the three largest are stored with their share of the match. The explanation sentence is generated from those contributions, not from a fixed template.
+3. `Recommendation` now carries `dims` (three dimensions, strongest first) and `shares`. The saved result keeps them; a result saved before this change is rebuilt from its answers when read, because its number came from a different rule.
+4. Results UI: the percentage, a one-line explanation naming the strongest dimension and its share, and the three contributing dimensions with their shares as compact bars.
+5. The caveat that this is a computed interest-compatibility figure, not an O*NET score and not a prediction of success, is in the code comments and here. It is deliberately NOT shown in the interface (Hagar, this round).
+
+Measured, and worth knowing before the defence: with these weights the profiles are much closer together than the hand-authored ones, so a few tracks take most results. Over 20,000 seeded random answer sheets the top-3 shares are ds 88.6%, ml 76.7%, ai 49.1%, data 24.0%, then everything else under 16%, with web, ve and mobile at or near 0%. Every track can still reach the top 3 with the right answers (a sheet per track is in `src/test/passion-test.test.tsx`), but for a random student the result will usually be one of three data tracks. The dominance guard in that test is set to 95% and carries this note.
+
+Rank changes on five answer sheets (old cosine engine -> new weighted sum):
+- all A: sw 97, devops 89, mobile 87 -> ds 81, ml 80, devops 78
+- all B: mobile 88, ai 84, ml 83 -> ds 80, ai 79, ux 79
+- all C: mkt 93, cc 77, data 74 -> mkt 79, data 75, ds 73
+- mixed [1,2,2,1,0,0,...]: sw 97, mobile 97, web 97 -> ds 79, ml 77, ai 75
+- design-ish [2,2,1,1,0,0,2,1,1,2,0,1]: pen 97, nsec 94, data 94 -> ds 71, ml 70, ai 68
+
+Tests that moved: the two regression snapshot files (`recommend.catalog.cases.json`, `recommend.legacy.cases.json`) were regenerated from the new engine; the range guards went from 40..97 to 0..100 and dims from 2 to 3; the two coding-penalty tests were deleted with the penalty; the ranking test now checks the order against an independently computed score; the per-track reachability patterns were re-found for the new weights; the dominance guard moved from 45% to 95% with the numbers above; the explanation assertions in `quiz.test.tsx`, `language.test.tsx` and `paths-and-result.test.tsx` now match the new sentence. 290 tests pass in 21 files (was 293; the three coding tests are gone).
+
+## Round: option weight rebalance
+
+The 36 option weight vectors in `src/data/content.ts` were rescaled and then adjusted by a greedy pass so that each of the six dimensions carries exactly the same total load across all 36 options: 36 points each (it was R 32, I 54, A 30, S 25, E 34, C 42). The questions, the option text, the option order and the track weights are untouched; only the numbers in `w` changed.
+
+Effect, measured over 20,000 seeded random answer sheets: the top-3 spread widened a lot. Straight after the O*NET swap a single track (ds) took 88.6% of results and three tracks took almost all of them; now the highest is gd at 40.4%, then cc 39.7%, mg 30.0%, pen 26.6%, and every other track between 0.8% and 25%. The dominance guard in `src/test/passion-test.test.tsx` is back at 45%. All 19 tracks still reach the top 3 with a matching answer sheet, and those sheets were re-found for the new weights. The regression snapshots were regenerated.

@@ -51,9 +51,10 @@ describe('track catalog (all 19 approved tracks)', () => {
       expect(t.d[0].trim()).not.toBe('')
       expect(t.d[1].trim()).not.toBe('')
       expect(t.v).toHaveLength(6)
+      // O*NET weights rescaled onto 0..100 (see the note in tracks.ts).
       t.v.forEach((value) => {
         expect(value).toBeGreaterThanOrEqual(0)
-        expect(value).toBeLessThanOrEqual(5)
+        expect(value).toBeLessThanOrEqual(100)
       })
       expect(t.c).toBeGreaterThanOrEqual(0)
       expect(t.c).toBeLessThanOrEqual(100)

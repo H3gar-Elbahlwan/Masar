@@ -11,7 +11,13 @@ Optional: `city`, `duration_text` (up to 100 characters), `summary` (up to 600 c
 Search (title and organization), filters (track, country, type, mode, deadline, saved only) and a reset button. Each card has a Details dialog (Esc closes it, focus returns to the button). When the student picked a track in the app, or finished the quiz, items for that track come first with a "Fits your track" marker; with no known track the order is unchanged.
 
 ## Where items live now
-`src/data/radar/opportunities.seed.json` (field list in its `_readme`). Check it with `node --experimental-strip-types scripts/radar-smoke.mjs`.
+In the Supabase table `opportunities` (migration `supabase/migrations/0003_opportunities.sql`). The Radar page, the dashboard block and the admin screen all read from it through one data layer (`src/lib/opportunitiesRepo.ts`). Anyone can read; only admins can insert, update or delete (Row Level Security, using `public.is_admin()`).
+`src/data/radar/opportunities.seed.json` is seed only: its 13 items are loaded into the table by the migration, and nothing in the app reads the file at run time. Check the file against the rules with `node --experimental-strip-types scripts/radar-smoke.mjs`.
+Without Supabase keys the Radar shows a plain message that there is no database connection (it does not fall back to the file).
+
+## Admin screen
+`/admin/opportunities`, shown in the side menu for admins only: list, add, edit, delete. A form goes through the same validator as the Radar (`validateOpportunities`), so an item that would be hidden on the Radar cannot be saved. Whether the page is shown is decided by `is_admin()`, but what may be written is decided by the database policies. Make someone an admin in the SQL editor:
+`insert into public.admin_users (user_id) select id from auth.users where email = 'admin@example.com';`
 
 ## Who updates it, from where
 - A person adds or edits an item by opening the organization's own official page (the company careers page, the university or ministry scholarship page, the program's own site), copying the facts, and setting `last_checked` to that day.

@@ -1,290 +1,854 @@
 {
-  "_note": "REGRESSION SNAPSHOT of the TypeScript engine on the 19-track DRAFT catalog (TRACK_CATALOG.md). Expected values were produced by this engine, not by the prototype, so they only guard against accidental changes. If track profiles or questions change on purpose, regenerate this file and review the diff.",
+  "_note": "REGRESSION SNAPSHOT of the TypeScript engine on the 19-track DRAFT catalog (TRACK_CATALOG.md), regenerated for the 12-question Passion test (two per RIASEC axis). Expected values were produced by this engine, not by the prototype, so they only guard against accidental changes. If track profiles or questions change on purpose, regenerate this file and review the diff.",
   "cases": [
     {
-      "name": "catalog-01",
-      "answers": [0, 0, 0, 0, 0, 0],
+      "name": "all A",
+      "answers": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
       "expected": {
-        "u": [5, 13, 0, 1, 3, 5],
+        "u": [
+          19,
+          14,
+          7,
+          6,
+          6,
+          16
+        ],
         "top": [
-          {
-            "id": "sw",
-            "p": 97,
-            "dims": [1, 5]
-          },
-          {
-            "id": "ml",
-            "p": 94,
-            "dims": [1, 5]
-          },
-          {
-            "id": "pen",
-            "p": 91,
-            "dims": [1, 0]
-          }
-        ]
-      }
-    },
-    {
-      "name": "catalog-02",
-      "answers": [1, 2, 0, 2, 0, 0],
-      "expected": {
-        "u": [5, 9, 8, 2, 0, 3],
-        "top": [
-          {
-            "id": "web",
-            "p": 97,
-            "dims": [1, 2]
-          },
-          {
-            "id": "mobile",
-            "p": 97,
-            "dims": [1, 2]
-          },
-          {
-            "id": "ai",
-            "p": 89,
-            "dims": [1, 2]
-          }
-        ]
-      }
-    },
-    {
-      "name": "catalog-03",
-      "answers": [2, 1, 1, 1, 1, 0],
-      "expected": {
-        "u": [5, 3, 2, 5, 4, 6],
-        "top": [
-          {
-            "id": "sw",
-            "p": 84,
-            "dims": [5, 1]
-          },
-          {
-            "id": "mobile",
-            "p": 80,
-            "dims": [5, 0]
-          },
           {
             "id": "devops",
-            "p": 80,
-            "dims": [5, 0]
-          }
-        ]
-      }
-    },
-    {
-      "name": "catalog-04",
-      "answers": [0, 1, 2, 0, 2, 0],
-      "expected": {
-        "u": [4, 8, 4, 3, 1, 5],
-        "top": [
-          {
-            "id": "sw",
-            "p": 97,
-            "dims": [1, 5]
+            "p": 74,
+            "dims": [
+              5,
+              1,
+              0
+            ],
+            "shares": [
+              37,
+              29,
+              26
+            ]
           },
-          {
-            "id": "mobile",
-            "p": 97,
-            "dims": [1, 2]
-          },
-          {
-            "id": "web",
-            "p": 96,
-            "dims": [1, 2]
-          }
-        ]
-      }
-    },
-    {
-      "name": "catalog-05",
-      "answers": [1, 0, 0, 0, 0, 1],
-      "expected": {
-        "u": [4, 10, 3, 2, 3, 4],
-        "top": [
           {
             "id": "pen",
-            "p": 97,
-            "dims": [1, 0]
+            "p": 74,
+            "dims": [
+              5,
+              1,
+              0
+            ],
+            "shares": [
+              36,
+              30,
+              26
+            ]
           },
           {
-            "id": "ai",
-            "p": 95,
-            "dims": [1, 5]
-          },
-          {
-            "id": "ds",
-            "p": 91,
-            "dims": [1, 5]
+            "id": "soc",
+            "p": 73,
+            "dims": [
+              5,
+              1,
+              0
+            ],
+            "shares": [
+              38,
+              31,
+              21
+            ]
           }
         ]
       }
     },
     {
-      "name": "catalog-06",
-      "answers": [2, 2, 0, 2, 0, 1],
+      "name": "all B",
+      "answers": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
       "expected": {
-        "u": [7, 9, 5, 1, 0, 5],
+        "u": [
+          10,
+          12,
+          19,
+          13,
+          12,
+          10
+        ],
         "top": [
           {
-            "id": "pen",
-            "p": 97,
-            "dims": [1, 0]
+            "id": "mg",
+            "p": 74,
+            "dims": [
+              2,
+              0,
+              5
+            ],
+            "shares": [
+              50,
+              11,
+              11
+            ]
+          },
+          {
+            "id": "cc",
+            "p": 74,
+            "dims": [
+              2,
+              4,
+              3
+            ],
+            "shares": [
+              42,
+              22,
+              15
+            ]
+          },
+          {
+            "id": "gd",
+            "p": 73,
+            "dims": [
+              2,
+              4,
+              5
+            ],
+            "shares": [
+              47,
+              16,
+              11
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "all C",
+      "answers": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "expected": {
+        "u": [
+          7,
+          10,
+          10,
+          17,
+          18,
+          10
+        ],
+        "top": [
+          {
+            "id": "mkt",
+            "p": 75,
+            "dims": [
+              4,
+              5,
+              3
+            ],
+            "shares": [
+              45,
+              18,
+              14
+            ]
+          },
+          {
+            "id": "cc",
+            "p": 73,
+            "dims": [
+              4,
+              2,
+              3
+            ],
+            "shares": [
+              36,
+              23,
+              21
+            ]
+          },
+          {
+            "id": "gd",
+            "p": 65,
+            "dims": [
+              4,
+              2,
+              5
+            ],
+            "shares": [
+              29,
+              29,
+              13
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ABC cycle",
+      "answers": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2
+      ],
+      "expected": {
+        "u": [
+          15,
+          10,
+          10,
+          9,
+          16,
+          14
+        ],
+        "top": [
+          {
+            "id": "net",
+            "p": 81,
+            "dims": [
+              5,
+              0,
+              1
+            ],
+            "shares": [
+              32,
+              24,
+              18
+            ]
           },
           {
             "id": "cloud",
-            "p": 87,
-            "dims": [1, 0]
-          },
-          {
-            "id": "web",
-            "p": 85,
-            "dims": [1, 2]
-          }
-        ]
-      }
-    },
-    {
-      "name": "catalog-07",
-      "answers": [0, 2, 1, 1, 1, 1],
-      "expected": {
-        "u": [1, 5, 5, 6, 4, 2],
-        "top": [
-          {
-            "id": "ux",
-            "p": 85,
-            "dims": [2, 3]
+            "p": 81,
+            "dims": [
+              5,
+              0,
+              1
+            ],
+            "shares": [
+              32,
+              23,
+              19
+            ]
           },
           {
             "id": "mkt",
             "p": 81,
-            "dims": [3, 4]
-          },
-          {
-            "id": "cc",
-            "p": 79,
-            "dims": [3, 2]
+            "dims": [
+              4,
+              5,
+              1
+            ],
+            "shares": [
+              42,
+              27,
+              14
+            ]
           }
         ]
       }
     },
     {
-      "name": "catalog-08",
-      "answers": [1, 1, 2, 0, 2, 1],
+      "name": "reverse cycle",
+      "answers": [
+        2,
+        1,
+        0,
+        2,
+        1,
+        0,
+        2,
+        1,
+        0,
+        2,
+        1,
+        0
+      ],
       "expected": {
-        "u": [3, 5, 7, 4, 1, 4],
-        "top": [
-          {
-            "id": "mobile",
-            "p": 88,
-            "dims": [2, 1]
-          },
-          {
-            "id": "web",
-            "p": 80,
-            "dims": [2, 1]
-          },
-          {
-            "id": "ve",
-            "p": 80,
-            "dims": [2, 3]
-          }
-        ]
-      }
-    },
-    {
-      "name": "catalog-09",
-      "answers": [2, 0, 0, 0, 0, 2],
-      "expected": {
-        "u": [6, 9, 1, 2, 3, 6],
-        "top": [
-          {
-            "id": "net",
-            "p": 92,
-            "dims": [0, 1]
-          },
-          {
-            "id": "nsec",
-            "p": 92,
-            "dims": [1, 5]
-          },
-          {
-            "id": "cloud",
-            "p": 91,
-            "dims": [1, 0]
-          }
-        ]
-      }
-    },
-    {
-      "name": "catalog-10",
-      "answers": [0, 0, 1, 2, 0, 2],
-      "expected": {
-        "u": [3, 9, 3, 2, 3, 3],
+        "u": [
+          14,
+          12,
+          6,
+          13,
+          10,
+          16
+        ],
         "top": [
           {
             "id": "pen",
             "p": 84,
-            "dims": [1, 0]
+            "dims": [
+              5,
+              1,
+              0
+            ],
+            "shares": [
+              38,
+              27,
+              20
+            ]
           },
           {
-            "id": "data",
-            "p": 84,
-            "dims": [1, 5]
-          },
-          {
-            "id": "ai",
-            "p": 82,
-            "dims": [1, 2]
-          }
-        ]
-      }
-    },
-    {
-      "name": "catalog-11",
-      "answers": [1, 2, 1, 1, 1, 2],
-      "expected": {
-        "u": [0, 1, 9, 8, 4, 1],
-        "top": [
-          {
-            "id": "ux",
-            "p": 97,
-            "dims": [2, 3]
-          },
-          {
-            "id": "cc",
-            "p": 97,
-            "dims": [2, 3]
-          },
-          {
-            "id": "gd",
-            "p": 95,
-            "dims": [2, 3]
-          }
-        ]
-      }
-    },
-    {
-      "name": "catalog-12",
-      "answers": [2, 1, 2, 0, 2, 2],
-      "expected": {
-        "u": [5, 4, 5, 4, 1, 6],
-        "top": [
-          {
-            "id": "ve",
-            "p": 87,
-            "dims": [2, 5]
+            "id": "devops",
+            "p": 83,
+            "dims": [
+              5,
+              1,
+              0
+            ],
+            "shares": [
+              39,
+              26,
+              20
+            ]
           },
           {
             "id": "net",
-            "p": 82,
-            "dims": [5, 0]
+            "p": 83,
+            "dims": [
+              5,
+              0,
+              1
+            ],
+            "shares": [
+              36,
+              22,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "seeded random 1",
+      "answers": [
+        1,
+        0,
+        0,
+        2,
+        1,
+        2,
+        2,
+        0,
+        0,
+        1,
+        2,
+        0
+      ],
+      "expected": {
+        "u": [
+          15,
+          13,
+          14,
+          16,
+          12,
+          14
+        ],
+        "top": [
+          {
+            "id": "ve",
+            "p": 88,
+            "dims": [
+              2,
+              0,
+              5
+            ],
+            "shares": [
+              32,
+              24,
+              20
+            ]
           },
           {
             "id": "mg",
+            "p": 87,
+            "dims": [
+              2,
+              0,
+              5
+            ],
+            "shares": [
+              37,
+              17,
+              16
+            ]
+          },
+          {
+            "id": "net",
+            "p": 87,
+            "dims": [
+              5,
+              0,
+              1
+            ],
+            "shares": [
+              30,
+              23,
+              23
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "seeded random 2",
+      "answers": [
+        0,
+        2,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        2
+      ],
+      "expected": {
+        "u": [
+          13,
+          13,
+          10,
+          9,
+          10,
+          11
+        ],
+        "top": [
+          {
+            "id": "ml",
+            "p": 90,
+            "dims": [
+              1,
+              5,
+              0
+            ],
+            "shares": [
+              42,
+              30,
+              12
+            ]
+          },
+          {
+            "id": "ds",
+            "p": 90,
+            "dims": [
+              1,
+              5,
+              0
+            ],
+            "shares": [
+              45,
+              31,
+              9
+            ]
+          },
+          {
+            "id": "ai",
+            "p": 90,
+            "dims": [
+              1,
+              5,
+              0
+            ],
+            "shares": [
+              42,
+              24,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "seeded random 3",
+      "answers": [
+        2,
+        0,
+        1,
+        0,
+        2,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        2
+      ],
+      "expected": {
+        "u": [
+          8,
+          12,
+          13,
+          13,
+          12,
+          9
+        ],
+        "top": [
+          {
+            "id": "cc",
+            "p": 92,
+            "dims": [
+              2,
+              4,
+              3
+            ],
+            "shares": [
+              33,
+              26,
+              17
+            ]
+          },
+          {
+            "id": "mkt",
+            "p": 88,
+            "dims": [
+              4,
+              1,
+              5
+            ],
+            "shares": [
+              35,
+              19,
+              19
+            ]
+          },
+          {
+            "id": "gd",
+            "p": 88,
+            "dims": [
+              2,
+              4,
+              5
+            ],
+            "shares": [
+              39,
+              20,
+              12
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "seeded random 4",
+      "answers": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        2,
+        0
+      ],
+      "expected": {
+        "u": [
+          15,
+          11,
+          10,
+          15,
+          9,
+          14
+        ],
+        "top": [
+          {
+            "id": "pen",
+            "p": 85,
+            "dims": [
+              5,
+              1,
+              0
+            ],
+            "shares": [
+              35,
+              25,
+              22
+            ]
+          },
+          {
+            "id": "net",
+            "p": 85,
+            "dims": [
+              5,
+              0,
+              1
+            ],
+            "shares": [
+              33,
+              25,
+              21
+            ]
+          },
+          {
+            "id": "devops",
+            "p": 85,
+            "dims": [
+              5,
+              1,
+              0
+            ],
+            "shares": [
+              36,
+              25,
+              23
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "seeded random 5",
+      "answers": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "expected": {
+        "u": [
+          14,
+          12,
+          12,
+          15,
+          15,
+          10
+        ],
+        "top": [
+          {
+            "id": "cc",
+            "p": 87,
+            "dims": [
+              4,
+              2,
+              3
+            ],
+            "shares": [
+              30,
+              28,
+              18
+            ]
+          },
+          {
+            "id": "mkt",
+            "p": 86,
+            "dims": [
+              4,
+              5,
+              1
+            ],
+            "shares": [
+              39,
+              19,
+              17
+            ]
+          },
+          {
+            "id": "gd",
+            "p": 85,
+            "dims": [
+              2,
+              4,
+              0
+            ],
+            "shares": [
+              32,
+              22,
+              14
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "seeded random 6",
+      "answers": [
+        0,
+        0,
+        1,
+        0,
+        2,
+        1,
+        2,
+        2,
+        2,
+        0,
+        1,
+        0
+      ],
+      "expected": {
+        "u": [
+          9,
+          12,
+          15,
+          9,
+          16,
+          9
+        ],
+        "top": [
+          {
+            "id": "cc",
+            "p": 81,
+            "dims": [
+              2,
+              4,
+              3
+            ],
+            "shares": [
+              35,
+              32,
+              11
+            ]
+          },
+          {
+            "id": "gd",
             "p": 79,
-            "dims": [2, 5]
+            "dims": [
+              2,
+              4,
+              5
+            ],
+            "shares": [
+              40,
+              24,
+              11
+            ]
+          },
+          {
+            "id": "mkt",
+            "p": 79,
+            "dims": [
+              4,
+              1,
+              5
+            ],
+            "shares": [
+              43,
+              18,
+              18
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "seeded random 7",
+      "answers": [
+        2,
+        2,
+        0,
+        1,
+        0,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        1
+      ],
+      "expected": {
+        "u": [
+          14,
+          12,
+          12,
+          15,
+          10,
+          8
+        ],
+        "top": [
+          {
+            "id": "mg",
+            "p": 78,
+            "dims": [
+              2,
+              0,
+              1
+            ],
+            "shares": [
+              38,
+              19,
+              12
+            ]
+          },
+          {
+            "id": "ve",
+            "p": 77,
+            "dims": [
+              2,
+              0,
+              5
+            ],
+            "shares": [
+              33,
+              27,
+              14
+            ]
+          },
+          {
+            "id": "gd",
+            "p": 77,
+            "dims": [
+              2,
+              4,
+              0
+            ],
+            "shares": [
+              36,
+              17,
+              15
+            ]
           }
         ]
       }

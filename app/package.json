@@ -18,7 +18,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:data": "node scripts/build-check.mjs",
-    "check:secrets": "node scripts/secret-scan.mjs"
+    "check:secrets": "node scripts/secret-scan.mjs",
+    "simulate": "node --experimental-strip-types scripts/simulate-recommend.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.0.0",

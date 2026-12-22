@@ -28,7 +28,7 @@ describe('opportunity details dialog', () => {
     const dialog = screen.getByRole('dialog', { name: 'Example Network Internship' })
     expect(dialog).toHaveAttribute('aria-modal', 'true')
     expect(dialog.contains(document.activeElement)).toBe(true)
-    for (const text of ['A short summary of the internship.', 'Year 3 student', 'Basic networking', '8 weeks', 'Beginner', 'Hybrid', 'Cairo', /2026-12-20/, /2026-12-01/]) {
+    for (const text of ['A short summary of the internship.', 'Year 3 student', 'Basic networking', '8 weeks', 'Beginner', 'Hybrid', 'Cairo', /20 Dec 2026/, /1 Dec 2026/]) {
       expect(screen.getByText(text)).toBeInTheDocument()
     }
     const link = screen.getByRole('link', { name: 'Official page' })

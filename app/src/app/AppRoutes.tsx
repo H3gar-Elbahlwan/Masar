@@ -1,50 +1,60 @@
+import { Suspense, lazy } from 'react'
 import { Route, Routes, Navigate } from 'react-router'
-import Explore from '../pages/Explore'
-import Home from '../pages/Home'
-import LabPlayer from '../pages/LabPlayer'
-import Labs from '../pages/Labs'
-import NotFound from '../pages/NotFound'
-import Quiz from '../pages/Quiz'
-import Results from '../pages/Results'
-import Roadmap from '../pages/Roadmap'
-import TrackDetail from '../pages/TrackDetail'
-import AccountPage from '../pages/masar/AccountPage'
-import CardPage from '../pages/masar/CardPage'
-import MasarRoot from '../pages/masar/MasarRoot'
-import ModulePage from '../pages/masar/ModulePage'
-import PathPage from '../pages/masar/PathPage'
-import PathsList from '../pages/masar/PathsList'
-import ProgressPage from '../pages/masar/ProgressPage'
-import RadarPage from '../pages/masar/RadarPage'
-import ResetPasswordPage from '../pages/masar/ResetPasswordPage'
+import AuthProvider from '../state/AuthProvider'
 import Layout from './Layout'
+
+// Every screen is its own chunk, so the first visit downloads Home and not the whole app.
+const Home = lazy(() => import('../pages/Home'))
+const Explore = lazy(() => import('../pages/Explore'))
+const NotFound = lazy(() => import('../pages/NotFound'))
+const Privacy = lazy(() => import('../pages/Privacy'))
+const Quiz = lazy(() => import('../pages/Quiz'))
+const Results = lazy(() => import('../pages/Results'))
+const Stage2 = lazy(() => import('../pages/Stage2'))
+const TrackDetail = lazy(() => import('../pages/TrackDetail'))
+const AccountPage = lazy(() => import('../pages/masar/AccountPage'))
+const AdminOpportunitiesPage = lazy(() => import('../pages/masar/AdminOpportunitiesPage'))
+const CardPage = lazy(() => import('../pages/masar/CardPage'))
+const MasarRoot = lazy(() => import('../pages/masar/MasarRoot'))
+const ModulePage = lazy(() => import('../pages/masar/ModulePage'))
+const PathPage = lazy(() => import('../pages/masar/PathPage'))
+const PathsList = lazy(() => import('../pages/masar/PathsList'))
+const ProgressPage = lazy(() => import('../pages/masar/ProgressPage'))
+const RadarPage = lazy(() => import('../pages/masar/RadarPage'))
+const ResetPasswordPage = lazy(() => import('../pages/masar/ResetPasswordPage'))
 
 /** One URL per screen (the prototype had none). */
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Home />} />
-        <Route path="explore" element={<Explore />} />
-        <Route path="tracks/:trackId" element={<TrackDetail />} />
-        <Route path="discover" element={<Quiz />} />
-        <Route path="results" element={<Results />} />
-        <Route path="labs" element={<Labs />} />
-        <Route path="labs/networking" element={<LabPlayer />} />
-        <Route path="roadmap" element={<Roadmap />} />
-        <Route path="roadmap/:trackId" element={<Roadmap />} />
-        <Route element={<MasarRoot />}>
+      <Route element={<AuthProvider><Layout /></AuthProvider>}>
+        <Route
+          index
+          element={
+            <Suspense fallback={null}>
+              <Home />
+            </Suspense>
+          }
+        />
+        <Route path="explore" element={<Suspense fallback={null}><Explore /></Suspense>} />
+        <Route path="tracks/:trackId" element={<Suspense fallback={null}><TrackDetail /></Suspense>} />
+        <Route path="discover" element={<Suspense fallback={null}><Quiz /></Suspense>} />
+        <Route path="results" element={<Suspense fallback={null}><Results /></Suspense>} />
+        <Route path="results/narrow" element={<Suspense fallback={null}><Stage2 /></Suspense>} />
+        <Route path="privacy" element={<Suspense fallback={null}><Privacy /></Suspense>} />
+        <Route element={<Suspense fallback={null}><MasarRoot /></Suspense>}>
           <Route path="paths" element={<PathsList />} />
           <Route path="paths/:trackId" element={<PathPage />} />
           <Route path="cards/:cardId" element={<CardPage />} />
           <Route path="modules/:moduleId" element={<ModulePage />} />
           <Route path="dashboard" element={<ProgressPage />} />
           <Route path="opportunities" element={<RadarPage />} />
+          <Route path="admin/opportunities" element={<AdminOpportunitiesPage />} />
           <Route path="progress" element={<Navigate to="/dashboard" replace />} />
           <Route path="account" element={<AccountPage />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
         </Route>
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<Suspense fallback={null}><NotFound /></Suspense>} />
       </Route>
     </Routes>
   )

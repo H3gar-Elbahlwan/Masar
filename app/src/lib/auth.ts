@@ -1,4 +1,6 @@
 import type { MzKey } from './mzText'
+import { deleteAccountEverywhere } from './accountDelete'
+import { clearAdminCache } from './adminCache'
 import { supabase } from './supabase'
 import { checkEmail, checkName, checkPassword } from './validators'
 
@@ -60,6 +62,17 @@ export async function updateDisplayName(userId: string, name: string): Promise<R
   return error ? GENERIC : { ok: true, key: 'nameSaved' }
 }
 
+/**
+ * Deletes the signed-in account: the rows and the auth user on the server, then the local session.
+ * Success is reported only when the server confirmed the delete; see lib/accountDelete.ts for why
+ * the browser cannot do this on its own.
+ */
+export async function deleteAccount(): Promise<Result> {
+  const outcome = await deleteAccountEverywhere(supabase)
+  return outcome.ok ? { ok: true, key: 'deleteDone' } : { ok: false, key: outcome.key }
+}
+
 export async function signOut(): Promise<void> {
+  clearAdminCache()
   await supabase?.auth.signOut()
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { fmtDate } from '../../lib/dates'
 import { daysLeft, deadlineState, isStale, type Opportunity } from '../../lib/radar'
 import type { MzKey } from '../../lib/mzText'
 import { useMz } from '../../state/useMz'
@@ -7,7 +8,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 
 /** The "Details" button of a card plus its dialog. Esc closes, focus moves in and returns to the button. */
 export default function OpportunityDetails({ o, today }: { o: Opportunity; today: string }) {
-  const { t } = useMz()
+  const { t, lang } = useMz()
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const box = useRef<HTMLDivElement>(null)
@@ -17,7 +18,14 @@ export default function OpportunityDetails({ o, today }: { o: Opportunity; today
     trigger.current?.focus()
   }, [])
   useEffect(() => {
-    if (open) box.current?.focus()
+    if (!open) return
+    box.current?.focus()
+    // The page behind the dialog must not scroll while it is open.
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
   }, [open])
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -35,7 +43,7 @@ export default function OpportunityDetails({ o, today }: { o: Opportunity; today
   }
 
   const st = deadlineState(o, today)
-  const deadline = st === 'none' ? t('noDeadline') : st === 'closed' ? t('closedOn', { d: o.deadline ?? '' }) : `${o.deadline} · ${t('daysLeft', { n: daysLeft(o, today) ?? 0 })}`
+  const deadline = st === 'none' ? t('noDeadline') : st === 'closed' ? t('closedOn', { d: fmtDate(lang, o.deadline) }) : `${fmtDate(lang, o.deadline)} · ${t('daysLeft', { n: daysLeft(o, today) ?? 0 })}`
   const row = (label: MzKey, value: string | undefined) => value ? <div className="mz-det-row"><dt className="mu sm">{t(label)}</dt><dd dir="auto">{value}</dd></div> : null
 
   return (
@@ -44,7 +52,11 @@ export default function OpportunityDetails({ o, today }: { o: Opportunity; today
       {open && (
         <div className="mz-overlay" onClick={(e) => { if (e.target === e.currentTarget) close() }}>
           <div ref={box} className="mz-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={onKeyDown}>
-            <h2 id={titleId} dir="auto">{o.title}</h2>
+            {/* The close control sits at the top: on a phone the dialog is taller than the screen. */}
+            <div className="mz-dialog-top">
+              <h2 id={titleId} dir="auto">{o.title}</h2>
+              <button type="button" className="ic mz-dialog-close" aria-label={t('closeTop')} onClick={close}>✕</button>
+            </div>
             <p className="mu" dir="auto">{o.organization}</p>
             {o.summary && <><h3>{t('detSummary')}</h3><p dir="auto">{o.summary}</p></>}
             <h3>{t('detRequirements')}</h3>
@@ -56,7 +68,7 @@ export default function OpportunityDetails({ o, today }: { o: Opportunity; today
               {row('detCity', o.city)}
               {row('detDeadline', deadline)}
             </dl>
-            <p className="mu sm">{t('lastChecked', { d: o.last_checked })}{isStale(o, today) ? ` · ${t('stale')}` : ''}</p>
+            <p className="mu sm">{t('lastChecked', { d: fmtDate(lang, o.last_checked) })}{isStale(o, today) ? ` · ${t('stale')}` : ''}</p>
             <div className="row">
               <a className="btn mz-btn" href={o.official_url} target="_blank" rel="noopener noreferrer">{t('officialLink')}</a>
               <button type="button" className="btn g mz-btn" onClick={close}>{t('closeDialog')}</button>

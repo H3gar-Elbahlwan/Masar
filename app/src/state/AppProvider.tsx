@@ -3,26 +3,15 @@ import { QUESTIONS } from '../data/content'
 import { TRACKS } from '../data/tracks'
 import { SUPPORTED_LANGUAGES, translate, type TranslateOptions } from '../lib/i18n'
 import { loadPreference, savePreference } from '../lib/preferences'
-import { buildSampleOpportunities } from '../lib/opportunities'
 import { recommend } from '../lib/recommend'
-import type { Bi, Lang, Opportunity, QuizResult, Theme } from '../types'
-import { AppContext, type AppValue, type OppFilters } from './context'
+import { readDeviceResult, writeDeviceResult, type SavedResult } from '../lib/resultModel'
+import type { Bi, Lang, Theme } from '../types'
+import { AppContext, type AppValue } from './context'
 import { XP } from './xp'
 
 const TRACK_BY_ID = new Map(TRACKS.map((track) => [track.id, track]))
 
-export function AppProvider({
-  children,
-  now,
-  opportunities: injected,
-}: {
-  children: ReactNode
-  /** "Today". Defaults to the real date; tests pass a fixed date. */
-  now?: Date
-  /** Opportunity list. Defaults to the SAMPLE list; real data will be injected here later (M13). */
-  opportunities?: readonly Opportunity[]
-}) {
-  const [today] = useState(() => now ?? new Date())
+export function AppProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => loadPreference('lang', SUPPORTED_LANGUAGES, 'en'))
   const [theme, setTheme] = useState<Theme>(() =>
     loadPreference<Theme>('theme', ['dark', 'light'], 'dark'),
@@ -33,18 +22,14 @@ export function AppProvider({
   const [badges, setBadges] = useState<Record<string, true>>({})
   const [done, setDone] = useState<Record<string, true>>({})
   const [quiz, setQuiz] = useState({ i: 0, answers: [] as number[] })
-  const [result, setResult] = useState<QuizResult | null>(null)
+  // The last finished result is read back from this device, so /results still shows it after a reload.
+  const [result, setResult] = useState<SavedResult | null>(() => readDeviceResult())
   const [lab, setLab] = useState({
     step: 0,
     answers: [] as number[],
     enjoyed: null as string | null,
   })
-  const [opp, setOppState] = useState<OppFilters>({ ty: 'all', gov: 'all', q: '' })
   const [toast, setToast] = useState<{ key: string | null; on: boolean }>({ key: null, on: false })
-  const opportunities = useMemo(
-    () => injected ?? buildSampleOpportunities(today),
-    [injected, today],
-  )
 
   // Remembers which XP/badges were already granted, so repeating an action never pays twice (decision D4).
   const granted = useRef(new Set<string>())
@@ -104,9 +89,6 @@ export function AppProvider({
       quiz,
       result,
       lab,
-      opp,
-      today,
-      opportunities,
       toast,
       t,
       x,
@@ -124,12 +106,17 @@ export function AppProvider({
         answers[quiz.i] = choice
         if (quiz.i < QUESTIONS.length - 1) {
           setQuiz({ i: quiz.i + 1, answers })
-          return false
+          return null
         }
-        setResult(recommend(answers))
+        const finished = recommend(answers)
+        // The same object is kept in memory and on the device, answers included: the results page needs
+        // them to offer stage 2, and a fresh run clears any narrowing from the previous one.
+        const saved: SavedResult = { answers, u: [...finished.u], top: finished.top.map((r) => ({ id: r.id, p: r.p, dims: [...r.dims], shares: [...r.shares] })) }
+        setResult(saved)
+        writeDeviceResult(saved)
         setQuiz({ i: 0, answers: [] }) // a new run starts fresh (decision D3)
         award('quiz', 'bfq', XP.quiz)
-        return true
+        return finished
       },
       quizBack: () => setQuiz((q) => ({ ...q, i: Math.max(0, q.i - 1) })),
       labPick: (choice) => {
@@ -168,7 +155,6 @@ export function AppProvider({
           award('stg', null, XP.stage)
         }
       },
-      setOpp: (patch) => setOppState((o) => ({ ...o, ...patch })),
     }),
     [
       lang,
@@ -181,9 +167,6 @@ export function AppProvider({
       quiz,
       result,
       lab,
-      opp,
-      today,
-      opportunities,
       toast,
       t,
       x,

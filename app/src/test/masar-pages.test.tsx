@@ -8,11 +8,21 @@ import { buildModel, orderedPhases } from '../data/master/model'
 import type { Master } from '../data/master/types'
 import CardPage from '../pages/masar/CardPage'
 import PathPage from '../pages/masar/PathPage'
+import { RadarView } from '../pages/masar/RadarPage'
+import seed from '../data/radar/opportunities.seed.json'
+import { memoryStore } from '../lib/opportunitiesRepo'
+import { validateOpportunities } from '../lib/radar'
 import { AppProvider } from '../state/AppProvider'
 import ProgressProvider from '../state/ProgressProvider'
 import { clickNav, renderApp } from './helpers'
 
 const model = buildModel(master as unknown as Master)
+// Fixtures for the data layer. They live here, not in the seed file.
+const fixture = (id: string, title: string, tracks: string[]) => ({
+  id, title, organization: 'Example Org', type: 'internship', country: 'Egypt', tracks, deadline: '2099-12-31',
+  official_url: `https://example.org/${id}`, last_checked: '2026-12-01', level: 'beginner', mode: 'online', requirements: [],
+})
+const fixtures = [fixture('fixture-one', 'Fixture One', ['net']), fixture('fixture-two', 'Fixture Two', ['web']), fixture('fixture-three', 'Fixture Three', [])]
 afterEach(cleanup)
 
 const providers = (children: React.ReactNode, route = '/') => (
@@ -54,16 +64,21 @@ describe('MASAR pages render without errors', () => {
     }
   }, 120_000)
 
-  it.each([
-    ['net.a-5.2', 'https://u.cisco.com/tutorials/ccna-agentic-ai-network-operations-explain-role-select-prompt-28461', '(candidate)'],
-    ['devops.top-08-01-02', 'https://www.youtube.com/playlist?list=PLv_TZxHG2SSrht1Te-WPgtw1vv3o0hqNP', 'Ahmed Zaky'],
-  ])('shows gap candidates that are objects in the master as readable text: %s', (id, url, extra) => {
-    const { container } = render(page(`/cards/${id}`))
-    const text = container.textContent ?? ''
-    expect(text).toContain(url)
-    expect(text).toContain(extra)
-    expect(text).not.toContain('[object Object]')
-  })
+  // A field value is lowercase snake_case (paid_lab, source_id, optional_outside_path) and must never reach a page.
+  // Uppercase names are content: SQL functions (ROW_NUMBER) and channel names (MR_GRD | MOHAMED ALI).
+  it('prints no lowercase snake_case field value anywhere a visitor can see', () => {
+    const bad = (t: string) => t.match(/\b[a-z0-9]+(?:_[a-z0-9]+)+\b/g) ?? []
+    for (const track of model.tracks.values()) {
+      const p = render(page(`/paths/${track.id}`))
+      expect(bad(p.container.textContent ?? ''), track.id).toEqual([])
+      p.unmount()
+    }
+    for (const card of model.cards.values()) {
+      const v = render(providers(<CardView card={card} />))
+      expect(bad(v.container.textContent ?? ''), card.id).toEqual([])
+      v.unmount()
+    }
+  }, 120_000)
 
   it('renders the card page that used to be blank', () => {
     const { container } = render(page('/cards/devops.top-01-01-01'))
@@ -84,38 +99,50 @@ describe('MASAR pages render without errors', () => {
     expectCleanPage(card.container)
   })
 
-  it('shows one gaps line per path and no gap box above the phases', () => {
+  // The gap and audit notes are internal build records: the data keeps them, the visitor UI never shows them.
+  it('shows no gap or audit surface on a path page', () => {
     const { container } = render(page('/paths/net'))
-    expect(container.querySelectorAll('details.mz-gaps').length).toBeLessThanOrEqual(1)
-    expect(container.querySelectorAll(':scope > .mz-gap').length).toBe(0)
+    expect(container.querySelectorAll('details.mz-gaps').length).toBe(0)
+    expect(container.querySelectorAll('.mz-gap').length).toBe(0)
+    expect(container.textContent ?? '').not.toMatch(/Gaps in this path|Path gap|Phase gap|Has a gap/)
+  })
+
+  it('shows no gap panel on a card that has gap records', () => {
+    for (const id of ['mg.p0-01', 'ds.p1-01', 'net.a-5.2']) {
+      const { container, unmount } = render(page(`/cards/${id}`))
+      expect(container.querySelectorAll('.mz-gap').length, id).toBe(0)
+      expect(container.querySelectorAll('[role=note]').length, id).toBe(0)
+      unmount()
+    }
   })
 })
 
 describe('language and navigation', () => {
-  it('has a 3-item top bar and the six menu items, English first', async () => {
+  it('has a 3-item top bar and the six menu items as links, English first', async () => {
     const { container } = renderApp('/')
-    expect(container.querySelectorAll('.top .row button').length).toBe(3)
+    await screen.findByRole('heading', { level: 1 })
+    expect(container.querySelectorAll('.top .row > button, .top .row > a').length).toBe(3)
     const side = container.querySelector('.side') as HTMLElement
-    expect([...side.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Home', 'Explore', 'Paths', 'Labs', 'Roadmap', 'Dashboard'])
+    expect([...side.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Home', 'Explore', 'Paths', 'Passion test', 'Radar', 'Dashboard'])
     expect(document.documentElement.dir).toBe('ltr')
   })
 
   it('switches the MASAR pages to Arabic RTL and back', async () => {
     const { user, container } = renderApp('/paths/net')
     expect(await screen.findByText('Start here')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'ع' }))
+    await user.click(screen.getByRole('button', { name: 'Switch language' }))
     expect(document.documentElement.dir).toBe('rtl')
     expect(await screen.findByText('ابدأ من هنا')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'EN' }))
+    await user.click(screen.getByRole('button', { name: 'تغيير اللغة' }))
     expect(document.documentElement.dir).toBe('ltr')
     expect(screen.getByText('Start here')).toBeInTheDocument()
     await clickNav(user, container, 'Paths')
     expect(await screen.findByRole('heading', { level: 1, name: 'Paths' })).toBeInTheDocument()
   })
 
-  it('the home page shows the three steps', () => {
+  it('the home page shows the three steps', async () => {
     renderApp('/')
-    expect(screen.getByText('Start in 3 steps')).toBeInTheDocument()
+    expect(await screen.findByText('Start in 3 steps')).toBeInTheDocument()
   })
 })
 
@@ -136,12 +163,37 @@ describe('Dashboard (the MASAR progress page) and Radar', () => {
     const { user, container } = renderApp('/cards/net.f01')
     await user.click(await screen.findByRole('checkbox', { name: /I finished this card/ }))
     await clickNav(user, container, 'Dashboard')
-    expect(await screen.findByText(/You finished 1 cards/)).toBeInTheDocument()
+    expect(await screen.findByText(/You finished 1 card\./)).toBeInTheDocument()
   })
 
-  it('Radar shows an honest empty state while the seed file has no verified items, and no invented links', async () => {
-    const { container } = renderApp('/opportunities')
-    expect(await screen.findByTestId('radar-empty')).toBeInTheDocument()
-    expect(container.querySelectorAll('a[href^="http"]').length).toBe(0)
+  it('/opportunities shows the items of the data layer, each with an official https link', async () => {
+    const store = memoryStore([...fixtures, { ...fixture('fixture-bad', 'Fixture Not Valid', ['net']), official_url: 'http://example.org/insecure' }])
+    const { user } = renderApp('/opportunities', { store })
+    expect(await screen.findByRole('search')).toBeInTheDocument()
+    await user.selectOptions(screen.getByLabelText(/Deadline/), 'all') // the default filter hides items whose deadline has passed
+    const links = screen.getAllByRole('link', { name: 'Official page' })
+    expect(links).toHaveLength(fixtures.length)
+    for (const a of links) {
+      expect(a.getAttribute('href')?.startsWith('https://')).toBe(true)
+      expect(a).toHaveAttribute('target', '_blank')
+    }
+    expect(screen.queryByText('Fixture Not Valid')).toBeNull() // a row that fails the validator is never shown
+  })
+
+  it('Radar says so when there is no database connection', async () => {
+    renderApp('/opportunities') // no store injected and no Supabase keys
+    expect(await screen.findByTestId('radar-off')).toBeInTheDocument()
+  })
+
+  it('Radar shows an honest empty state for an empty list, and no links', () => {
+    const { container } = render(providers(<RadarView items={[]} />))
+    expect(screen.getByTestId('radar-empty')).toBeInTheDocument()
+    expect(container.querySelectorAll('a[href^="http"]')).toHaveLength(0)
+  })
+
+  it('the seed file is still valid input for the table (all 13 items pass the validator)', () => {
+    const items = (seed as { items: unknown[] }).items
+    expect(items).toHaveLength(13)
+    expect(validateOpportunities(items, new Set(model.tracks.keys()), '2099-01-01').errors).toEqual([])
   })
 })

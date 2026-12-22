@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_FILTERS, daysLeft, deadlineState, filterOpportunities, fitsTrack, isStale, knownTrack, validateOpportunities, type Filters, type Opportunity } from './radar'
+import { DEFAULT_FILTERS, checkOpportunity, daysLeft, deadlineState, filterOpportunities, fitsTrack, isStale, knownTrack, nearestForTrack, validateOpportunities, type Filters, type Opportunity } from './radar'
 import { parseSaved, serializeSaved } from './savedModel'
 
 const TRACKS = new Set(['net', 'web', 'swdev'])
@@ -50,6 +50,32 @@ describe('radar validation (nothing is repaired or guessed)', () => {
   })
   it('allows no fixed deadline (null)', () => {
     expect(validateOpportunities([{ ...good, deadline: null }], TRACKS, TODAY).valid).toHaveLength(1)
+  })
+})
+
+describe('checking one item reports every failure at once', () => {
+  it('lists all the problems of a bad item, in a fixed order', () => {
+    const { problems, value } = checkOpportunity({ ...good, id: '', official_url: 'http://example.org', deadline: 'soon', level: 'expert' }, TRACKS, TODAY)
+    expect(value).toBeUndefined()
+    expect(problems).toEqual([
+      'id must be lowercase letters, digits and dashes',
+      'deadline must be YYYY-MM-DD or null',
+      'official_url must be https',
+      'level must be beginner, intermediate or advanced',
+    ])
+  })
+  it('returns the cleaned value and no problems for a good item', () => {
+    const r = checkOpportunity({ ...good, title: '  T  ' }, TRACKS, TODAY)
+    expect(r.problems).toEqual([])
+    expect(r.value?.title).toBe('T')
+  })
+  it('refuses an id that is already taken', () => {
+    expect(checkOpportunity(good, TRACKS, TODAY, new Set(['example-one'])).problems).toEqual(['duplicate id'])
+  })
+  it('keeps one reason per rejected row in validateOpportunities, and never prints an empty label', () => {
+    const r = validateOpportunities([{ ...good, id: '' }, { ...good, id: 'ok-item' }, 5], TRACKS, TODAY)
+    expect(r.valid).toHaveLength(1)
+    expect(r.errors).toEqual(['#0: id must be lowercase letters, digits and dashes', '#2: not an object'])
   })
 })
 
@@ -105,6 +131,13 @@ describe('radar filters, search, reset and fit', () => {
     expect(knownTrack({ tid: 'net', tidChosen: false, quizTop: 'sw' }, TRACKS)).toBe('swdev')
     expect(knownTrack({ tid: 'web', tidChosen: true, quizTop: 'sw' }, TRACKS)).toBe('web')
     expect(knownTrack({ tid: 'x', tidChosen: true }, TRACKS)).toBe('')
+  })
+  it('picks the two nearest open items for the known track, and nothing without a track or a match', () => {
+    expect(nearestForTrack(list, 'net', TODAY).map((o) => o.id)).toEqual(['aaa-open', 'ddd-none'])
+    expect(nearestForTrack(list, 'net', TODAY, 1).map((o) => o.id)).toEqual(['aaa-open'])
+    expect(nearestForTrack(list, '', TODAY)).toEqual([])
+    expect(nearestForTrack(list, 'swdev', TODAY)).toEqual([])
+    expect(nearestForTrack([list[2]], 'net', TODAY)).toEqual([]) // closed
   })
   it('computes days left from the dates, and marks old checks as stale', () => {
     expect(daysLeft(list[0], TODAY)).toBe(6)

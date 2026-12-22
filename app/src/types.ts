@@ -44,27 +44,23 @@ export interface LabStep {
   options: readonly LabOption[]
 }
 
-export type OpportunityType = 'in' | 'tr' | 'sc' | 'ev'
-
-/** One opportunity. `sample: true` means demonstration data, NOT a real program. */
-export interface Opportunity {
-  id: string
-  title: Bi
-  org: Bi
-  type: OpportunityType
-  gov: string // governorate key, or 'all' for nationwide/online
-  track: string // track id
-  deadline: string // ISO date YYYY-MM-DD; the "days left" count is always computed from it
-  sample: boolean
-}
-
 export interface Recommendation {
   id: string // track id
-  p: number // fit index
-  dims: readonly number[] // indexes of the two strongest RIASEC dimensions behind the match
+  p: number // compatibility percentage, 0..100
+  dims: readonly number[] // the three dimensions that carried the match, strongest first
+  shares: readonly number[] // each of those dimensions' share of the match, in percent
 }
 
 export interface QuizResult {
   u: readonly number[] // user RIASEC vector
   top: readonly Recommendation[]
+}
+
+/** Stage 2 of the Passion test: it only narrows the three; stage 1 keeps its own scoring. */
+export type Stage2Status = 'in-progress' | 'stopped' | 'done'
+
+export interface Stage2State {
+  answers: (number | null)[] // one entry per stage-2 question, null while unanswered
+  status: Stage2Status
+  points: Record<string, number> // points next to the three, by track id
 }

@@ -1,8 +1,8 @@
 # BUILD_REPORT
 
 Master: MASAR master model v2, built_on 2026-12-03
-Platform totals: tracks=19, track cards=477, phase_0 cards=7, sources=821, track gaps=218, projects=62, optional=87, shared modules=7
-counts block: {"phase_0":{"cards":7,"references":4},"total_cards":484,"total_sources":821,"shared_modules":7,"tracks_total":19,"tracks_built":19,"tracks_pending":[],"total_optional_outside_path":87,"total_gaps":218,"total_projects":62}
+Platform totals: tracks=19, track cards=477, phase_0 cards=7, sources=827, track gaps=218, projects=62, optional=87, shared modules=7
+counts block: {"phase_0":{"cards":7,"references":4},"total_cards":484,"total_sources":827,"shared_modules":7,"tracks_total":19,"tracks_built":19,"tracks_pending":[],"total_optional_outside_path":87,"total_gaps":218,"total_projects":62}
 
 ## Differences vs counts
 - none
@@ -61,6 +61,12 @@ Tracks that keep card gaps on the card only (mg, web, data, swdev, dm, mobile) a
 - swdev.p11-01 -> swdev.src.yt-sad-newur (field additional_resources.source_ids[])
 - web.p2-04 -> web.src.cdz-front (field additional_resources.source_ids[])
 - web.p4-01 -> web.src.el-cmd (field additional_resources.source_ids[])
+- data.p0-01 -> data.src.ext-da-bootcamp-alex (field additional_resources.source_ids[])
+- data.p1-01 -> data.src.ext-excel-elsal (field additional_resources.source_ids[])
+- data.p2-01 -> data.src.ext-sql-elzero (field additional_resources.source_ids[])
+- data.p3-01 -> data.src.ext-powerbi-elsal (field additional_resources.source_ids[])
+- data.p5-01 -> data.src.ext-python-saffan (field additional_resources.source_ids[])
+- data.p5-02 -> data.src.ext-pandas-notes (field additional_resources.source_ids[])
 - ai.p1-01 -> ai.src.zg1 (field additional_resources.source_ids[])
 - ai.p3-03 -> ai.src.zg12 (field additional_resources.source_ids[])
 - ai.p5-01 -> ai.src.opencv-ar-gh (field additional_resources.source_ids[])
@@ -75,9 +81,9 @@ Tracks that keep card gaps on the card only (mg, web, data, swdev, dm, mobile) a
 - none
 
 ## Missing or null fields (card ids; never filled in)
-- title_ar: 124 cards
+- title_ar: 120 cards
 - estimated_hours: 287 cards
 - assessment: 178 cards
 - completion_criterion: 132 cards
 
-## Em dash characters inside the master file: 2 (UI strips none silently; see STATE.md)
+## Em dash characters inside the master file: 7 (UI strips none silently; see STATE.md)

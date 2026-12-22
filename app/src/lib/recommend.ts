@@ -1,56 +1,85 @@
-import { QUESTIONS } from '../data/content'
-import { TRACKS } from '../data/tracks'
-import type { QuizResult, Track } from '../types'
+import { QUESTIONS } from '../data/content.ts'
+import { TRACKS } from '../data/tracks.ts'
+import type { QuizResult, Track } from '../types.ts'
 
 /**
- * Recommendation engine (authoritative implementation, decision C6).
+ * Recommendation engine: a rule-based weighted sum over O*NET interest weights.
  *
- * 1. Add up the RIASEC weights of the chosen options -> user vector `u`.
- * 2. Compare `u` with each track's profile using cosine similarity.
- * 3. Subtract a penalty when the user's comfort with code differs from the track's coding level.
- * 4. Rescale to a readable "fit index" (40..97) and keep the top 3.
+ * 1. Add up the RIASEC weights of the chosen options -> the student's vector `u`.
+ * 2. Normalise `u` to 0..1 by dividing by its largest dimension, so every dimension is on the same
+ *    footing and the contributions below can be compared with each other.
+ * 3. For each track, score = the sum over the six dimensions of (student dimension x that track's
+ *    O*NET weight). The weights are in src/data/tracks.ts, derived from O*NET 31.0 (see the note
+ *    there and docs/onet-weights-report.md).
+ * 4. The compatibility percentage is that sum divided by the sum of the track's own weights, times
+ *    100: how much of what this track asks for the student's interests actually cover. It is an
+ *    honest 0..100, not a probability.
+ * 5. Every dimension keeps its own contribution (student x weight). The three largest are stored with
+ *    the result, with each one's share of the match, and the explanation sentence is built from them
+ *    rather than from a fixed template.
  *
- * The fit index is NOT a probability. It is only a relative ranking aid.
- * The track list is a parameter so the same function can be checked against the approved prototype's
- * original six tracks (see recommend.legacy.cases.json) and run on the full catalog.
+ * The percentage is a computed interest-compatibility figure: it is not an O*NET score, and it is not a
+ * prediction of success. It is deliberately not shown as a caveat line in the interface (Hagar, this round);
+ * the method is documented here and in STATE.md for whoever reads the source.
+ *
+ * There is no coding penalty and no cosine here: the score is the weighted sum, so a track is ranked
+ * on the same arithmetic that the explanation and the percentages report. Ranking uses the raw
+ * percentage and only then rounds it for display, so two tracks that display the same number are
+ * still ordered by what is really behind them (a genuine tie keeps catalog order, stable sort).
  */
-export const PENALTY_LAMBDA = 0.25
+export type ScoredTrack = Pick<Track, 'id' | 'v'>
 
-export type ScoredTrack = Pick<Track, 'id' | 'c' | 'v'>
+const DIMENSIONS = 6
 
-export function recommend(
-  answers: readonly number[],
-  tracks: readonly ScoredTrack[] = TRACKS,
-): QuizResult {
-  const u = [0, 0, 0, 0, 0, 0]
-  let coding = 0.5 // default when the coding question is missing
+/** The student's vector on a 0..1 scale, by its largest dimension. An all-zero vector stays zero. */
+export function normalise(u: readonly number[]): number[] {
+  const max = Math.max(0, ...u.map((x) => Math.abs(x)))
+  return max > 0 ? u.map((x) => x / max) : u.map(() => 0)
+}
 
+export function recommend(answers: readonly number[], tracks: readonly ScoredTrack[] = TRACKS): QuizResult {
+  // Fail loudly on input that cannot be scored, instead of a vague "cannot read properties of undefined" later.
+  if (answers.length === 0) throw new Error('recommend(): answers is empty, there is nothing to score')
+  if (answers.length > QUESTIONS.length) {
+    throw new RangeError(`recommend(): ${answers.length} answers were given but there are only ${QUESTIONS.length} questions`)
+  }
   answers.forEach((choice, q) => {
-    const option = QUESTIONS[q].options[choice]
-    option.w.forEach((weight, j) => {
-      u[j] += weight
-    })
-    if (option.coding !== undefined) coding = option.coding
+    const count = QUESTIONS[q].options.length
+    if (!Number.isInteger(choice) || choice < 0 || choice >= count) {
+      throw new RangeError(`recommend(): answer ${q + 1} is ${String(choice)}, but question ${q + 1} only has options 0 to ${count - 1}`)
+    }
   })
 
-  const userNorm = Math.hypot(...u) || 1
+  const u = Array.from({ length: DIMENSIONS }, () => 0)
+  answers.forEach((choice, q) => {
+    QUESTIONS[q].options[choice].w.forEach((weight, j) => {
+      u[j] += weight
+    })
+  })
+  const un = normalise(u)
 
   const top = tracks
     .map((track) => {
-      const dot = track.v.reduce((sum, value, j) => sum + value * u[j], 0)
-      const cosine = dot / (Math.hypot(...track.v) * userNorm)
-      const match = cosine - PENALTY_LAMBDA * Math.abs(coding - track.c / 100)
-      const p = Math.round(Math.max(40, Math.min(97, ((match - 0.25) / 0.7) * 100)))
-      // The two RIASEC dimensions that contribute most to this match (used to explain the result).
-      const dims = track.v
-        .map((value, j) => [value * u[j], j] as const)
-        .sort((a, b) => b[0] - a[0])
-        .slice(0, 2)
-        .map(([, j]) => j)
-      return { id: track.id, p, dims }
+      const asked = track.v.reduce((sum, weight) => sum + weight, 0)
+      const parts = track.v.map((weight, j) => un[j] * weight)
+      const score = parts.reduce((sum, part) => sum + part, 0)
+      const pct = asked > 0 ? (score / asked) * 100 : 0
+      // The dimensions that carried this match, largest first (ties keep dimension order).
+      const ranked = parts
+        .map((contribution, j) => ({ contribution, j }))
+        .sort((a, b) => b.contribution - a.contribution || a.j - b.j)
+        .slice(0, 3)
+      return {
+        id: track.id,
+        p: Math.round(pct),
+        raw: pct,
+        dims: ranked.map((r) => r.j),
+        shares: ranked.map((r) => (score > 0 ? Math.round((r.contribution / score) * 100) : 0)),
+      }
     })
-    .sort((a, b) => b.p - a.p)
+    .sort((a, b) => b.raw - a.raw)
     .slice(0, 3)
+    .map(({ id, p, dims, shares }) => ({ id, p, dims, shares }))
 
   return { u, top }
 }

@@ -52,6 +52,8 @@ export interface ArabicItem {
 export interface SourceRefs {
   source_ids: string[]
   text: string | null
+  /** Arabic text for the note on this group, when the source line was written in English. */
+  text_ar?: string | null
 }
 
 export interface Cost {
@@ -62,6 +64,13 @@ export interface Cost {
   after_lab: string | null
   secrets_rule: string | null
   flags: string[]
+  // Arabic for the same lines, so an Arabic card never shows the cost box in English.
+  estimated_cost_before_start_ar?: string | null
+  free_route_gives_up_ar?: string | null
+  optional_paid_variant_ar?: string | null
+  after_lab_ar?: string | null
+  secrets_rule_ar?: string | null
+  flags_ar?: string[]
 }
 
 export interface Card {
@@ -75,13 +84,17 @@ export interface Card {
   title_ar: string | null
   prerequisites: string[]
   estimated_hours: number | null
-  arabic_primary: { coverage: ArabicCoverage; source_ids: string[]; items: ArabicItem[]; text: string | null }
+  arabic_primary: { coverage: ArabicCoverage; source_ids: string[]; items: ArabicItem[]; text: string | null; text_ar?: string | null }
   english_alternative: SourceRefs
   official_documentation: SourceRefs
   lab_resources?: SourceRefs
-  practical_lab: { description?: string; [k: string]: unknown } | null
+  practical_lab: { description?: string; description_ar?: string | null; [k: string]: unknown } | null
   completion_criterion: string | null
+  completion_criterion_ar?: string | null
+  completion_criterion_en?: string | null
   assessment: string | null
+  assessment_ar?: string | null
+  assessment_en?: string | null
   verification_status: VerificationStatus | null
   gap: Gap
   cost: Cost
@@ -145,6 +158,11 @@ export interface Project {
   after_card_ids: string[]
   cost_note: string | null
   criteria: unknown
+  // English text for a project whose own brief is written in Arabic. The Arabic stays in the base fields.
+  name_en?: string | null
+  description_en?: string | null
+  criteria_en?: string | null
+  cost_note_en?: string | null
 }
 
 export interface Optional {

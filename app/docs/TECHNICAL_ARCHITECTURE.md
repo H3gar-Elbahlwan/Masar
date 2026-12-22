@@ -206,7 +206,7 @@ Masar/                      (the project root, e.g. E:\Masar)
 3. For each track: `cos = (u·t) / (‖u‖·‖t‖)`.
 4. Penalty: `λ · |c_u − coding_percent/100|`, with `λ = 0.25` (configurable).
 5. Raw match `m = cos − penalty`.
-6. Display *fit index* = `clamp(round((m − 0.25)/0.70 · 100), 40, 97)`. This is a monotonic rescale for readability, **not a probability**.
+6. Display *fit index* = `clamp(round((m − 0.25)/0.70 · 100), 40, 97)`. This is a monotonic rescale for readability, **not a probability**. The index saturates at 97 by design, so several tracks can show 97% at once; the ORDER never comes from the rounded number: results are sorted on the raw match `m`, and the index is for display only (decision D15 in `DECISION_LOG.md`).
 7. Rank descending; ties broken by track `sort_order`. Return the top 3.
 
 **Explainability.** For each recommended track, store the two dimensions with the largest `u_j · t_j` plus the coding comparison, as **codes** (e.g. `{dims:["I","C"], coding:{user:0.5, track:0.35}}`). The UI renders the sentence in the user's language, so language switching never breaks it.

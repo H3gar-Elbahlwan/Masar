@@ -1,4 +1,6 @@
-// Opportunity Radar rules (pure, no imports). An item is shown only if it passes every check below.
+// Opportunity Radar rules (pure). An item is shown only if it passes every check below.
+import { toMasterTrackId } from '../data/trackIds.ts'
+
 export type OppType = 'internship' | 'scholarship' | 'program'
 export const OPP_TYPES: readonly OppType[] = ['internship', 'scholarship', 'program']
 
@@ -43,45 +45,63 @@ export const daysBetween = (from: string, to: string) => Math.round((Date.parse(
 
 const str = (v: unknown, max: number): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= max
 
-/** Splits raw seed rows into the ones that pass and a list of reasons for the ones that do not. Nothing is repaired or guessed. */
+/**
+ * Every rule an item must pass, for ONE item, collecting ALL the failures (in a fixed order). `value` is set only when there are none.
+ * `seen` holds ids already taken, to refuse a duplicate. Nothing is repaired or guessed.
+ */
+export function checkOpportunity(raw: unknown, trackIds: ReadonlySet<string>, today: string, seen: ReadonlySet<string> = new Set()): { problems: string[]; value?: Opportunity } {
+  if (!raw || typeof raw !== 'object') return { problems: ['not an object'] }
+  const o = raw as Record<string, unknown>
+  const problems: string[] = []
+  if (typeof o.id !== 'string' || !/^[a-z0-9][a-z0-9-]{2,60}$/.test(o.id)) problems.push('id must be lowercase letters, digits and dashes')
+  else if (seen.has(o.id)) problems.push('duplicate id')
+  if (!str(o.title, 200)) problems.push('title missing')
+  if (!str(o.organization, 200)) problems.push('organization missing')
+  if (!OPP_TYPES.includes(o.type as OppType)) problems.push('type must be internship, scholarship or program')
+  if (!str(o.country, 60)) problems.push('country missing')
+  if (!Array.isArray(o.tracks) || !o.tracks.every((t) => typeof t === 'string' && trackIds.has(t))) problems.push('tracks must be known master track ids')
+  if (o.deadline !== null && !isDate(o.deadline)) problems.push('deadline must be YYYY-MM-DD or null')
+  try {
+    if (new URL(String(o.official_url)).protocol !== 'https:') problems.push('official_url must be https')
+  } catch {
+    problems.push('official_url is not a valid URL')
+  }
+  if (!isDate(o.last_checked)) problems.push('last_checked must be YYYY-MM-DD')
+  else if (o.last_checked > today) problems.push('last_checked is in the future')
+  if (!LEVELS.includes(o.level as Level)) problems.push('level must be beginner, intermediate or advanced')
+  if (!MODES.includes(o.mode as Mode)) problems.push('mode must be onsite, online or hybrid')
+  const optional = (v: unknown, max: number) => v === undefined || v === null || str(v, max)
+  if (!optional(o.city, 100)) problems.push('city must be a short text when present')
+  if (!optional(o.duration_text, 100)) problems.push('duration_text must be a short text when present')
+  if (!optional(o.summary, 600)) problems.push('summary must be a text of at most 600 characters when present')
+  if (!Array.isArray(o.requirements) || o.requirements.length > 20 || !o.requirements.every((x) => str(x, 200))) problems.push('requirements must be a list (may be empty) of short texts')
+  if (problems.length > 0) return { problems }
+  return {
+    problems,
+    value: {
+      id: o.id as string, title: (o.title as string).trim(), organization: (o.organization as string).trim(), type: o.type as OppType, country: (o.country as string).trim(),
+      tracks: o.tracks as string[], deadline: o.deadline as string | null, official_url: String(o.official_url), last_checked: o.last_checked as string,
+      level: o.level as Level, mode: o.mode as Mode, requirements: (o.requirements as string[]).map((x) => x.trim()),
+      ...(typeof o.city === 'string' ? { city: o.city.trim() } : {}),
+      ...(typeof o.duration_text === 'string' ? { duration_text: o.duration_text.trim() } : {}),
+      ...(typeof o.summary === 'string' ? { summary: o.summary.trim() } : {}),
+    },
+  }
+}
+
+/** Splits raw rows into the ones that pass and one reason (the first failure) for each one that does not. */
 export function validateOpportunities(raw: readonly unknown[], trackIds: ReadonlySet<string>, today: string) {
   const valid: Opportunity[] = []
   const errors: string[] = []
   const seen = new Set<string>()
   raw.forEach((r, i) => {
-    const o = r as Record<string, unknown>
-    const label = typeof o?.id === 'string' ? o.id : `#${i}`
-    const bad = (why: string) => errors.push(`${label}: ${why}`)
-    if (!o || typeof o !== 'object') return bad('not an object')
-    if (typeof o.id !== 'string' || !/^[a-z0-9][a-z0-9-]{2,60}$/.test(o.id)) return bad('id must be lowercase letters, digits and dashes')
-    if (seen.has(o.id)) return bad('duplicate id')
-    if (!str(o.title, 200)) return bad('title missing')
-    if (!str(o.organization, 200)) return bad('organization missing')
-    if (!OPP_TYPES.includes(o.type as OppType)) return bad('type must be internship, scholarship or program')
-    if (!str(o.country, 60)) return bad('country missing')
-    if (!Array.isArray(o.tracks) || !o.tracks.every((t) => typeof t === 'string' && trackIds.has(t))) return bad('tracks must be known master track ids')
-    if (o.deadline !== null && !isDate(o.deadline)) return bad('deadline must be YYYY-MM-DD or null')
-    let url: URL
-    try { url = new URL(String(o.official_url)) } catch { return bad('official_url is not a valid URL') }
-    if (url.protocol !== 'https:') return bad('official_url must be https')
-    if (!isDate(o.last_checked)) return bad('last_checked must be YYYY-MM-DD')
-    if (o.last_checked > today) return bad('last_checked is in the future')
-    if (!LEVELS.includes(o.level as Level)) return bad('level must be beginner, intermediate or advanced')
-    if (!MODES.includes(o.mode as Mode)) return bad('mode must be onsite, online or hybrid')
-    const optional = (v: unknown, max: number) => v === undefined || v === null || str(v, max)
-    if (!optional(o.city, 100)) return bad('city must be a short text when present')
-    if (!optional(o.duration_text, 100)) return bad('duration_text must be a short text when present')
-    if (!optional(o.summary, 600)) return bad('summary must be a text of at most 600 characters when present')
-    if (!Array.isArray(o.requirements) || o.requirements.length > 20 || !o.requirements.every((x) => str(x, 200))) return bad('requirements must be a list (may be empty) of short texts')
-    seen.add(o.id)
-    valid.push({
-      id: o.id, title: o.title.trim(), organization: o.organization.trim(), type: o.type as OppType, country: o.country.trim(),
-      tracks: o.tracks as string[], deadline: o.deadline as string | null, official_url: String(o.official_url), last_checked: o.last_checked,
-      level: o.level as Level, mode: o.mode as Mode, requirements: (o.requirements as string[]).map((x) => x.trim()),
-      ...(typeof o.city === 'string' ? { city: o.city.trim() } : {}),
-      ...(typeof o.duration_text === 'string' ? { duration_text: o.duration_text.trim() } : {}),
-      ...(typeof o.summary === 'string' ? { summary: o.summary.trim() } : {}),
-    })
+    const id = (r as { id?: unknown } | null)?.id
+    const label = typeof id === 'string' && id !== '' ? id : `#${i}` // an empty id used to print as ": ..."
+    const { problems, value } = checkOpportunity(r, trackIds, today, seen)
+    if (value) {
+      seen.add(value.id)
+      valid.push(value)
+    } else errors.push(`${label}: ${problems[0]}`)
   })
   return { valid, errors }
 }
@@ -98,9 +118,6 @@ export type DeadlineFilter = 'all' | 'open' | 'd30' | 'closed' | 'none'
 export interface Filters { q: string; track: string; country: string; type: string; mode: string; deadline: DeadlineFilter; savedOnly: boolean }
 export const DEFAULT_FILTERS: Filters = { q: '', track: '', country: '', type: '', mode: '', deadline: 'open', savedOnly: false }
 
-/** M2 uses short ids for six tracks that the master names differently. Pairs checked by name and slug. */
-const M2_TO_MASTER: Record<string, string> = { sw: 'swdev', nsec: 'sec', pen: 'pentest', ux: 'uiux', ve: 'video', mkt: 'dm' }
-
 /**
  * The master track the student is known to be on, or '' when nothing is known.
  * A track the student picked wins; otherwise the best match of the quiz; 'net' alone (the app default) does not count.
@@ -108,7 +125,7 @@ const M2_TO_MASTER: Record<string, string> = { sw: 'swdev', nsec: 'sec', pen: 'p
 export function knownTrack(input: { tid: string; tidChosen: boolean; quizTop?: string | null }, masterIds: ReadonlySet<string>): string {
   const pick = input.tidChosen ? input.tid : input.quizTop ?? ''
   if (!pick) return ''
-  const id = M2_TO_MASTER[pick] ?? pick
+  const id = toMasterTrackId(pick)
   return masterIds.has(id) ? id : ''
 }
 
@@ -134,3 +151,9 @@ export function filterOpportunities(list: readonly Opportunity[], f: Filters, sa
 
 export const fitsTrack = (o: Pick<Opportunity, 'tracks'>, fitTrack: string) => !!fitTrack && o.tracks.includes(fitTrack)
 const fitRank = (o: Pick<Opportunity, 'tracks'>, fitTrack: string) => (fitsTrack(o, fitTrack) ? 0 : 1)
+
+/** The nearest open items whose tracks include the given track. Empty when no track is known or nothing matches. */
+export function nearestForTrack(list: readonly Opportunity[], track: string, today: string, n = 2): Opportunity[] {
+  if (!track) return []
+  return filterOpportunities(list, DEFAULT_FILTERS, new Set(), today, track).filter((o) => fitsTrack(o, track)).slice(0, n)
+}

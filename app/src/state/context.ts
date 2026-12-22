@@ -1,12 +1,7 @@
 import { createContext, useContext } from 'react'
-import type { Bi, Lang, Opportunity, QuizResult, Theme } from '../types'
+import type { Bi, Lang, QuizResult, Theme } from '../types'
+import type { SavedResult } from '../lib/resultModel'
 import type { TranslateOptions } from '../lib/i18n'
-
-export interface OppFilters {
-  ty: string
-  gov: string
-  q: string
-}
 
 /** Who is using the app. Only guests exist until authentication arrives (M6). */
 export type Session = { kind: 'guest' }
@@ -22,11 +17,8 @@ export interface AppValue {
   badges: Record<string, true>
   done: Record<string, true> // completed roadmap tasks, key = trackId + stage + task
   quiz: { i: number; answers: number[] }
-  result: QuizResult | null
+  result: SavedResult | null
   lab: { step: number; answers: number[]; enjoyed: string | null }
-  opp: OppFilters
-  today: Date
-  opportunities: readonly Opportunity[] // SAMPLE data, see data/opportunities.ts
   toast: { key: string | null; on: boolean }
   t: (key: string, options?: TranslateOptions) => string
   x: (pair: Bi) => string
@@ -34,15 +26,14 @@ export interface AppValue {
   toggleLang: () => void
   toggleTheme: () => void
   setTid: (trackId: string) => void
-  /** Returns true when the quiz is finished (the page then opens the results). */
-  pickAnswer: (choice: number) => boolean
+  /** Returns the finished result, or null while questions remain. The page opens the results when it gets one. */
+  pickAnswer: (choice: number) => QuizResult | null
   quizBack: () => void
   labPick: (choice: number) => void
   labNext: () => void
   labReset: () => void
   setEnjoyed: (value: string) => void
   toggleTask: (trackId: string, stage: number, task: number) => void
-  setOpp: (patch: Partial<OppFilters>) => void
 }
 
 export const AppContext = createContext<AppValue | null>(null)

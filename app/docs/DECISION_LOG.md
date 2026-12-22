@@ -103,3 +103,9 @@ Clean install (`npm ci`, engine-strict) on Node 22.15.0 / npm 10.9.2: typecheck,
 
 ## 11. Still open (decisions or work that did not belong to M2)
 `REQUIREMENTS.md` (F1); content depth and review owners; guest-mode details when accounts arrive (what is saved on sign-up); quiz expansion timing (measured: Machine Learning and Graphic Design are never ranked first by the 6-question quiz); real roadmaps and resources; real devices testing.
+
+## 12. Engine notes added after the Passion test (please review)
+| ID | Decision | Why |
+|---|---|---|
+| **D15** | The displayed fit index stays the 40 to 97 whole number (clamp kept, no decimals). It **saturates at 97 by design**, so several tracks can show 97% together. The **order comes from the raw match**, never from the rounded index. | A rounded sort let catalog order decide close results. Showing decimals or regenerating cases for display reasons was considered and rejected: the number is only a readable aid |
+| **D16** | **C6 parity can no longer be shown with the 24-question test.** `recommend.legacy.cases.json` was golden from the approved prototype on its six questions; its expected values were regenerated from the current engine, so it is now a regression snapshot, not proof of prototype parity. | The six questions it depended on were replaced by the Passion test, and the engine changed (raw sort, coding normalisation). To show parity again, the old six questions would have to live in a test fixture |
