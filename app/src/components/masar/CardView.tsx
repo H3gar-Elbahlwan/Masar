@@ -1,112 +1,75 @@
 import { Link } from 'react-router'
-import { cardGap, cardSourceIds, displayTitle, resolveSources } from '../../data/master/model'
+import { displayTitle, resolveSources, cardGap, cardSourceIds } from '../../data/master/model'
 import { useMaster } from '../../data/master/masterContext'
 import { isAttackLab } from '../../data/master/labSafety'
-import type { Card, EpisodeRange, Source } from '../../data/master/types'
-import type { MzKey } from '../../lib/mzText'
-import { useMz } from '../../state/useMz'
+import type { Card } from '../../data/master/types'
 import { useProgress } from '../../state/progressContext'
-import { Badge, CostBox, GapBox, Level, SourceRow } from './parts'
-import { coverageKey } from './labels'
+import { Badge, CostBox, GapBox, Level, SourceList } from './parts'
+import { COVERAGE_LABEL } from './labels'
 import LabGate from './LabGate'
-
-const episodeText = (e: string | EpisodeRange[] | null | undefined): string => {
-  if (!e) return ''
-  if (typeof e === 'string') return e
-  return e.map((x) => (typeof x?.position === 'string' ? x.position : '')).filter(Boolean).join(', ')
-}
 
 export default function CardView({ card }: { card: Card }) {
   const m = useMaster()
-  const { t, lang } = useMz()
   const { rows, setCard } = useProgress()
   const track = m.tracks.get(card.track) ?? m.tracks.get('net')
   const row = rows.get(card.id)
   const gap = cardGap(card)
   const ap = card.arabic_primary
-  const extra = card.additional_resources as { source_ids?: string[]; text?: string | null } | undefined
+  const extra = (card.additional_resources as { source_ids?: string[]; text?: string | null } | undefined) ?? undefined
+  const r = resolveSources(track, cardSourceIds(card))
+  const itemSource = (id?: string) => (id ? track?.sources.find((s) => s.id === id) : undefined)
   const lab = card.practical_lab
-  const title = displayTitle(card, lang)
-
-  // Source rows in reading order: primary first, then the others. Each source appears once.
-  const groups: [MzKey, string[], string | null | undefined][] = [
-    ['role_arabic', ap.source_ids, ap.text],
-    ['role_english', card.english_alternative.source_ids, card.english_alternative.text],
-    ['role_official', card.official_documentation.source_ids, card.official_documentation.text],
-    ['role_lab', card.lab_resources?.source_ids ?? [], card.lab_resources?.text],
-    ['role_extra', extra?.source_ids ?? [], extra?.text],
-  ]
-  const seen = new Set<string>()
-  const main: { s: Source; role: string }[] = []
-  const closed: Source[] = []
-  for (const [role, ids] of groups)
-    for (const id of ids) {
-      if (seen.has(id)) continue
-      seen.add(id)
-      const s = resolveSources(track, [id], m.sources)
-      const src = s.shown[0] ?? s.outsidePath[0]
-      if (!src) continue
-      if (src.in_path === false || src.verification_status === 'rejected') closed.push(src)
-      else main.push({ s: src, role: t(role) })
-    }
-  const missing = resolveSources(track, cardSourceIds(card), m.sources).missing
-  const texts = groups.filter(([, , x]) => x).map(([role, , x]) => ({ role, x: x as string }))
 
   return (
     <article className="pn">
-      <div className="row"><Level level={card.level_class} /><Badge status={card.verification_status} /><span className="mu sm">{card.estimated_hours != null ? t('hours', { n: card.estimated_hours }) : t('hoursNotSet')}</span></div>
-      <h1 style={{ fontSize: 'clamp(1.6rem,4vw,2.4rem)' }} dir="auto">{title}</h1>
+      <div className="row"><Level level={card.level_class} /><Badge status={card.verification_status} />{card.estimated_hours != null ? <span className="mu sm">{card.estimated_hours} ساعة</span> : <span className="mu sm">الساعات مش محددة في الملف</span>}</div>
+      <h1 style={{ fontSize: 'clamp(1.6rem,4vw,2.4rem)' }} lang={card.title_ar ? 'ar' : 'en'} dir={card.title_ar ? 'rtl' : 'ltr'}>{displayTitle(card)}</h1>
 
       {card.prerequisites.length > 0 && (
-        <p className="sm">{t('prereqs')}: {card.prerequisites.map((id) => { const p = m.cards.get(id); return <Link key={id} to={`/cards/${id}`} className="chip" dir="auto">{p ? displayTitle(p, lang) : id}</Link> })}</p>
+        <p className="sm">بتحتاج قبله: {card.prerequisites.map((id) => { const p = m.cards.get(id); return <Link key={id} to={`/cards/${id}`} className="chip">{p ? displayTitle(p) : id}</Link> })}</p>
       )}
 
+      {r.outsidePath.length > 0 && (
+        <p className="mz-note">فيه مصدر للكارت ده برا المسار ومش معروض كمصدر أساسي: {r.outsidePath.map((s) => s.title).join('، ')}</p>
+      )}
+      {r.missing.length > 0 && <p className="mz-note">مصادر مذكورة في الكارت ومش موجودة في ملف المسار: {r.missing.join('، ')}</p>}
+
       <section>
-        <h3>{t('sources')}</h3>
-        <p className="mu sm">{t(coverageKey(ap.coverage))}</p>
-        {main.length > 0 && <ul className="mz-src">{main.map(({ s, role }) => <SourceRow key={s.id} s={s} role={role} />)}</ul>}
-        {texts.map((x, i) => <p key={i} dir="auto"><span className="mu sm">{t(x.role)}: </span>{x.x}</p>)}
+        <h3>عربي</h3>
+        <p className="mu sm">{COVERAGE_LABEL[ap.coverage]}</p>
+        <SourceList track={track} ids={ap.source_ids} text={ap.text} />
         {ap.items.length > 0 && (
-          <>
-            <h4>{t('items')}</h4>
-            <ul>{ap.items.map((it, i) => {
-              const label = it.topic_ar ?? it.topic ?? it.topic_en ?? ''
-              const extraBits = [it.lessons ? String(it.lessons) : '', episodeText(it.episodes), it.note_ar ?? ''].filter(Boolean).join(' · ')
-              return <li key={i} dir="auto">{label}{extraBits ? ` (${extraBits})` : ''}</li>
-            })}</ul>
-          </>
+          <ul>{ap.items.map((it, i) => {
+            const s = itemSource(it.source_id)
+            return <li key={i}>{it.topic_ar ?? it.topic ?? it.topic_en ?? s?.title}{it.lessons ? ` (${it.lessons})` : ''}{it.episodes ? ` (${it.episodes})` : ''}{it.note_ar ? ` - ${it.note_ar}` : ''}{s?.in_path === false ? ' (مصدره برا المسار)' : ''}</li>
+          })}</ul>
         )}
-        {missing.length > 0 && <p className="mz-note" dir="ltr">{missing.join(', ')}</p>}
       </section>
-
-      {closed.length > 0 && (
-        <details className="mz-closed">
-          <summary>{t('outsideSources', { n: closed.length })}</summary>
-          <p className="mu sm">{t('outsideNote')}</p>
-          <ul className="mz-src">{closed.map((s) => <SourceRow key={s.id} s={s} />)}</ul>
-        </details>
-      )}
+      {(card.english_alternative.source_ids.length > 0 || card.english_alternative.text) && <section><h3>بديل إنجليزي</h3><SourceList track={track} ids={card.english_alternative.source_ids} text={card.english_alternative.text} /></section>}
+      {(card.official_documentation.source_ids.length > 0 || card.official_documentation.text) && <section><h3>التوثيق الرسمي</h3><SourceList track={track} ids={card.official_documentation.source_ids} text={card.official_documentation.text} /></section>}
+      {card.lab_resources && (card.lab_resources.source_ids.length > 0 || card.lab_resources.text) && <section><h3>مصادر اللاب</h3><SourceList track={track} ids={card.lab_resources.source_ids} text={card.lab_resources.text} /></section>}
+      {extra && ((extra.source_ids?.length ?? 0) > 0 || extra.text) && <section><h3>مصادر إضافية</h3><SourceList track={track} ids={extra.source_ids ?? []} text={extra.text ?? null} /></section>}
 
       <section>
-        <h3>{t('lab')}</h3>
-        {lab?.description ? (isAttackLab(card) ? <LabGate description={lab.description} /> : <p dir="auto">{lab.description}</p>) : <p className="mu">{t('noLab')}</p>}
+        <h3>اللاب العملي</h3>
+        {lab?.description ? (isAttackLab(card) ? <LabGate description={lab.description} /> : <p>{lab.description}</p>) : <p className="mu">مفيش لاب محدد للكارت ده في الملف.</p>}
         <CostBox cost={card.cost} trackId={card.track} />
       </section>
 
       <section>
-        <h3>{t('criterion')}</h3>
-        <p dir="auto">{card.completion_criterion ?? <span className="mu">{t('notSet')}</span>}</p>
-        <h3>{t('assessment')}</h3>
-        <p dir="auto">{card.assessment ?? <span className="mu">{t('notSet')}</span>}</p>
+        <h3>تعرف إنك خلصت إمتى</h3>
+        <p>{card.completion_criterion ?? <span className="mu">مش محدد في الملف</span>}</p>
+        <h3>التقييم</h3>
+        <p>{card.assessment ?? <span className="mu">مش محدد في الملف</span>}</p>
       </section>
 
-      {gap && <GapBox gap={gap} sources={(gap.resolution?.source_ids ?? []).map((id) => m.sources.get(id)).filter((x): x is Source => !!x && (!seen.has(x.id) || x.in_path === false))} />}
-      {ap.coverage === 'none' && !gap && <p className="mz-note">{t('noArabic')}</p>}
+      {gap && <GapBox gap={gap} />}
+      {ap.coverage === 'none' && !gap && <p className="mz-note">مفيش مصدر عربي متحقق منه للكارت ده.</p>}
 
       <div className="row mz-actions">
-        <label className="row"><input type="checkbox" checked={row?.done ?? false} onChange={(e) => setCard(card.id, { done: e.target.checked })} /> {t('markDone')}</label>
-        <label className="row"><input type="checkbox" checked={row?.lab_done ?? false} onChange={(e) => setCard(card.id, { lab_done: e.target.checked })} /> {t('markLab')}</label>
-        <label className="row"><input type="checkbox" checked={row?.criterion_met ?? false} onChange={(e) => setCard(card.id, { criterion_met: e.target.checked })} /> {t('markCriterion')}</label>
+        <label className="row"><input type="checkbox" checked={row?.done ?? false} onChange={(e) => setCard(card.id, { done: e.target.checked })} /> خلصت الكارت</label>
+        <label className="row"><input type="checkbox" checked={row?.lab_done ?? false} onChange={(e) => setCard(card.id, { lab_done: e.target.checked })} /> عملت اللاب</label>
+        <label className="row"><input type="checkbox" checked={row?.criterion_met ?? false} onChange={(e) => setCard(card.id, { criterion_met: e.target.checked })} /> حققت معيار الإنجاز</label>
       </div>
     </article>
   )

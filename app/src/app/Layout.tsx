@@ -61,6 +61,9 @@ export default function Layout() {
           MASAR
         </button>
         <span className="row">
+          <button className="ic" onClick={() => navigate('/paths')}>المسارات</button>
+          <button className="ic" onClick={() => navigate('/progress')}>تقدمي</button>
+          <button className="ic" onClick={() => navigate('/account')}>حسابي</button>
           <button className="ic" onClick={toggleLang}>
             {lang === 'ar' ? 'EN' : 'ع'}
           </button>

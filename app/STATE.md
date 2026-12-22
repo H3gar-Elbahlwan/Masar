@@ -1,6 +1,6 @@
 # STATE.md (M3)
 
-Last updated: end of Stage 2.
+Last updated: end of Stage 5 (all stages written; see the NOT VERIFIED list).
 
 ## Stage 1: master data layer. DONE
 
@@ -18,14 +18,14 @@ Build check result: 19 tracks, 477 track cards + 7 phase_0 cards = 484, 658 sour
 
 ## Decisions taken (not in the file)
 1. Card gap box reads `card.gap` only. Phase/track gap boxes read `tracks[].gaps[]` with scope not `card`. Never merged or derived. `counts.gaps` is shown as "gap records", never as a count of cards with a gap. (Your decision.)
-2. Sources a card references but that fail zero-spend (`in_path=false`, `is_free` not true, `rejected`, `unreachable`) are filtered out of the phase display by `resolveSources`. They are not replaced or hidden silently: the card keeps its gap box, and the 13 cases are listed in BUILD_REPORT. Needs your review.
+2. (revised by Hajar) Only `in_path = false` keeps a source out of a phase: the card shows one note "مصدر برا المسار" with the source title and no link, and no gap is invented. `unreachable` sources stay visible with the unreachable badge (cloud.src.moe on cloud.p7-02, devops.src.res-gnu-bash on devops.top-01-01-02). Result in the data: 11 outside-path references, 2 unreachable shown. Missing Arabic title shows `title_en`.
 3. Progress for a track = own cards + Phase 0 module cards + cards of every `shared_reference` module. Stored once at the owner, so finishing a module shows done in every track using it. Cards with `estimated_hours` null are counted in cards, excluded from hours, and reported as `hoursUnknown`.
 4. Phase 0 is attached to a track through `phase_0_reference` (`shared_module`, or `owns` for net). Not duplicated per track.
 
 ## Findings to report (also in docs/BUILD_REPORT.md)
 - `cloud.p0-04-lab`: `gap.present = true`, no row in `tracks[].gaps`. Not edited.
 - 6 cards with `verification_status` null: cloud.p0-01, cloud.p0-04, devops.top-02-01-01, pentest.p0-01, pentest.p0-05, swdev.p4-01. Shown with no badge.
-- 13 phase source references that break zero-spend: 2 unreachable (cloud.p7-02, devops.top-01-01-02) and 11 `in_path=false` (swdev, gd x3, dm x3, mg, web x2, ai). See BUILD_REPORT.
+- Sources: 11 references with `in_path=false` (swdev.p6-01, gd.p2, gd.p3, gd.p4, dm.p1-01, dm.p3-06 x2, mg.p4-05, web.p4-01, web.p9-04, ai.p5-01) and 2 unreachable shown with a badge. See BUILD_REPORT.
 - Missing fields: `title_ar` null on 124 cards, `estimated_hours` null on 287, `assessment` on 178, `completion_criterion` on 132.
 
 ## Stage 2: Supabase backend. DONE (written, NOT run against a real project)
@@ -45,7 +45,39 @@ NOT verified: the SQL was never executed; `auth.ts`, `supabase.ts`, `progressRep
 7. Admin tooling is not built; only the locked table and function exist so a later stage can check admin on the server.
 8. No client-side rate limiting was invented; login attempt limits are Supabase Auth settings (step 6 in SUPABASE_SETUP).
 
-## Remaining
-- Stage 3: RTL UI for tracks, phases, cards (card anatomy, palette tokens from the file, badges, gap/cost boxes), track page, shared module pages, "اختياري وبرا المسار", rejected sources, claims audit.
-- Stage 4: login/signup/reset screens wired to `auth.ts`, progress save and sync, dashboard, account prompt at the first value moment.
-- Stage 5: security screen before each attack lab, final BUILD_REPORT and final report.
+## Stage 3: platform UI. WRITTEN
+New routes under the existing shell (M2 pages and routes untouched): `/paths`, `/paths/:trackId`, `/cards/:cardId`, `/modules/:moduleId`, `/progress`, `/account`, `/reset-password`. Three small links added to the top bar (المسارات, تقدمي, حسابي). New pages are Arabic RTL only (the M2 language toggle does not translate them). The master JSON is loaded lazily on those routes only.
+- Track page: progress, resume button, shared Phase 0 block, phases in order, phase gaps and track gaps from `tracks[].gaps[]`, projects, "اختياري وبرا المسار", rejected sources and claims audit (collapsed).
+- Card page: full anatomy from `rendering.card_anatomy` (level band, prerequisites, hours or "not set in the file", Arabic sources with coverage, English, official, lab, additional resources, lab + cost block, completion criterion, assessment, verification badge only when the file has a status, gap box only when `card.gap.present`).
+- Shared module page: owner, used-by tracks, content cards. `shared_reference` cards link to the module.
+- Colours come from `rendering.palette` in the file (CSS variables set in MasarRoot).
+
+## Stage 4: accounts and progress. WRITTEN
+- Works without Supabase: browsing needs no account; with no keys, progress is kept in this browser (`localStorage`, validated on read).
+- With keys: login, sign-up, Google, forgot password, reset page, name edit, sign out; progress per card (done, lab done, criterion met) saved to `card_progress`. On first sign-in the device copy is merged into the account once, then removed. Signing out does not copy account data to the device.
+- Banner at the first finished card when signed out: save on all devices (links to /account). Dashboard `/progress`: greeting by name, per-track progress and hours, next card.
+
+## Stage 5: lab safety + report. WRITTEN
+- Safety screen (`LabGate`) before the lab text of every attack lab, every time the lab is opened, with a required checkbox; nothing is remembered. The master has no field that marks attack labs, so the rule is a platform decision (decision 9): every `pentest` card with a lab (48 cards) plus any other card whose lab text matches attack keywords (`labSafety.ts`). Matches outside pentest: 0 right now. Please review the keyword list.
+- BUILD_REPORT regenerated. Totals match `counts` (0 differences).
+
+## More decisions
+9. Attack-lab detection as above.
+10. A completed `shared_reference` is never stored; the owner module's cards are.
+11. Progress write is refused while account progress is still loading, so it cannot overwrite it.
+12. Cards with no `assessment` or `completion_criterion` show "مش محدد في الملف" (not hidden).
+
+## Checks run in my environment (no network, `node_modules` absent)
+- PASSED: `node scripts/build-check.mjs` (0 differences vs counts), `node --experimental-strip-types scripts/model-smoke.mjs`, `scripts/validators-smoke.mjs` (includes device-copy parsing and first-sign-in merge), `node scripts/secret-scan.mjs` (clean).
+- PASSED with hand-written stubs only: strict `tsc` (noUnusedLocals, erasableSyntaxOnly, verbatimModuleSyntax) over all new `.ts/.tsx` files. The stubs for react, react-router and supabase-js are mine, so this is NOT a real typecheck.
+- NOT RUN: `npm run typecheck`, `npm run build`, `npm run lint`, `npm test` (vitest), `npm audit`. NOT run: the app in a browser, Supabase SQL, Google login, the RLS tests. No UI tests were written. Nothing about the UI should be considered working until you run it.
+- Em dash: none in the files I wrote or in the master. The old M2 files in `docs/` and two pages (`Labs.tsx`, `Opportunities.tsx`) still contain em dashes from M2; not touched.
+
+## Open items for Hajar
+- Run `npm install && npm run typecheck && npm run build && npm run lint && npm test` and send me errors.
+- `npm audit` (critical): not run here. Use `npm audit --omit=dev` and `npm ls <package>` to see if it is in `dependencies` or `devDependencies`; no `--force`.
+- Run the SQL and the manual tests in `docs/SUPABASE_SETUP.md`.
+- Review: the out-of-path and unreachable display, the attack-lab keyword list, and whether M3 pages need an English version.
+
+## Not done
+- English text for the new pages; admin tools; XP and badges from M2 are not connected to the new progress; opportunity pages are untouched.

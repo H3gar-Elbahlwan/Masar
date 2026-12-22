@@ -61,27 +61,53 @@ export function cardSourceIds(c: Card): string[] {
   ].filter((id, i, a) => a.indexOf(id) === i)
 }
 
-export function isShownInPhase(s: Source): boolean {
-  return s.is_free === true && s.in_path !== false && s.verification_status !== 'rejected' && s.verification_status !== 'unreachable'
+/** Only in_path = false keeps a source out of a phase. Unreachable sources stay visible with their badge. */
+export function isOutsidePath(s: Source): boolean {
+  return s.in_path === false
 }
 
 export interface ResolvedSources {
   shown: Source[]
-  /** Referenced by the card but not allowed inside a phase. Kept for the report, never rendered as content. */
-  excluded: { source: Source | null; id: string; reason: string }[]
+  /** Referenced by the card but marked in_path = false: not shown as a path source, the card gets a note. */
+  outsidePath: Source[]
+  /** Ids the card mentions that do not exist in the track's sources (a data problem, reported not hidden). */
+  missing: string[]
 }
 
-export function resolveSources(t: Track, ids: string[]): ResolvedSources {
-  const byId = new Map(t.sources.map((s) => [s.id, s]))
-  const shown: Source[] = []
-  const excluded: ResolvedSources['excluded'] = []
+export function resolveSources(t: Track | undefined, ids: string[]): ResolvedSources {
+  const byId = new Map((t?.sources ?? []).map((s) => [s.id, s]))
+  const out: ResolvedSources = { shown: [], outsidePath: [], missing: [] }
   for (const id of ids) {
-    const s = byId.get(id) ?? null
-    if (!s) excluded.push({ source: null, id, reason: 'not found in track sources' })
-    else if (isShownInPhase(s)) shown.push(s)
-    else excluded.push({ source: s, id, reason: s.in_path === false ? 'in_path=false' : s.is_free !== true ? `is_free=${String(s.is_free)}` : s.verification_status })
+    const s = byId.get(id)
+    if (!s) out.missing.push(id)
+    else if (isOutsidePath(s)) out.outsidePath.push(s)
+    else out.shown.push(s)
   }
-  return { shown, excluded }
+  return out
+}
+
+const clean = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null)
+/** Arabic title when present, otherwise the English one, otherwise the id. */
+export const displayTitle = (c: Pick<Card, 'id' | 'title_ar' | 'title_en'>) => clean(c.title_ar) ?? clean(c.title_en) ?? c.id
+export const displayPhaseName = (p: Pick<Phase, 'id' | 'name_ar' | 'name_en'>) => clean(p.name_ar) ?? clean(p.name_en) ?? p.id
+export const displayTrackName = (t: Pick<Track, 'id' | 'name_ar' | 'name_en'>) => clean(t.name_ar) ?? clean(t.name_en) ?? t.id
+
+/** First card the student has not finished, in reading order (Phase 0 module first). */
+export function nextCard(m: Model, trackId: string, completed: ReadonlySet<string>): string | null {
+  const t = m.tracks.get(trackId)
+  if (!t) return null
+  const p0 = m.modules.get(phase0ModuleId(t) ?? '')
+  for (const id of p0?.content_card_ids ?? []) if (!completed.has(id)) return id
+  for (const ph of orderedPhases(t))
+    for (const id of ph.card_ids) {
+      const c = m.cards.get(id)
+      if (!c) continue
+      if (c.kind === 'shared_reference') {
+        const mod = m.modules.get(c.shared_module ?? m.refToModule.get(id) ?? '')
+        for (const cid of mod?.content_card_ids ?? []) if (!completed.has(cid)) return cid
+      } else if (!completed.has(id)) return id
+    }
+  return null
 }
 
 export interface Progress {

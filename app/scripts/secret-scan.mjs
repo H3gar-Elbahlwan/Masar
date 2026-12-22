@@ -1,7 +1,8 @@
 // Fails when something that looks like a secret is in the repo files (outside node_modules and .env).
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, extname } from 'node:path'
-const root = new URL('..', import.meta.url).pathname
+import { fileURLToPath } from 'node:url'
+const root = join(fileURLToPath(new URL('.', import.meta.url)), '..')
 const skip = new Set(['node_modules', 'dist', '.git', 'reference'])
 const ext = new Set(['.ts', '.tsx', '.js', '.mjs', '.json', '.md', '.sql', '.html', '.css', '.example', ''])
 const rules = [

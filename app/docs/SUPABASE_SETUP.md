@@ -1,23 +1,57 @@
-# إعداد Supabase لمنصة MASAR (مرة واحدة)
+# إعداد Supabase لمنصة MASAR، خطوة بخطوة
 
-كل الخطوات من لوحة Supabase، من غير أي سيرفر عندك. مفيش أي مفتاح بيتكتب في الكود أو في الشات.
+كله من لوحة Supabase على الخطة المجانية، وبدون أي سيرفر عندك. مفيش مفتاح بيتكتب في الكود أو في الشات.
+**ملحوظة:** الخطوات دي ما اتجرّبتش على مشروع حقيقي. لو أي خطوة اختلفت عن اللي هتشوفه في اللوحة، ابعتلي الفرق.
 
-1. اعمل مشروع جديد على الخطة المجانية.
-2. افتح SQL Editor والصق محتوى `supabase/migrations/0001_init.sql` ونفّذه.
-3. من Project Settings > API انسخ **Project URL** و **anon (publishable) key** في ملف `.env` (انسخه من `.env.example`):
-   `VITE_SUPABASE_URL` و `VITE_SUPABASE_ANON_KEY`. الاتنين عامين بالتصميم، والحماية من RLS.
-   **ممنوع** تحط `service_role` في `.env` أو في أي ملف في المشروع.
-4. Authentication > Providers: فعّل **Email** وفعّل **Confirm email**، وفعّل **Google** (محتاج OAuth client من Google Cloud Console، والـ client secret بيتحط في لوحة Supabase بس).
-5. Authentication > URL Configuration: حط عنوان الموقع في **Site URL**، وضيف في **Redirect URLs** عنوان الموقع و `/reset-password` (وعنوان التطوير `http://localhost:5173`).
-6. Authentication > Rate Limits وSign In / Providers: خلي حدود المحاولات على الإعدادات الافتراضية أو أقل، وخلي الحد الأدنى للباسورد 8 على الأقل.
-7. شغّل `npm install` (بيضيف `@supabase/supabase-js` ويحدّث الـ lockfile) ثم `npm run check:secrets`.
+## 1. إنشاء المشروع
+1. ادخل على supabase.com وسجّل دخول، واضغط **New project**.
+2. اكتب اسم المشروع واختار كلمة سر لقاعدة البيانات (احتفظ بيها، مش هنستخدمها في الكود) واختار أقرب Region.
+3. استنى لحد ما المشروع يجهز.
 
-## اختبار يدوي بعد الإعداد (محتاج حسابين تجريبيين)
-- سجّل بإيميل وباسورد، وأكد من الرسالة، وتأكد إن صف اتعمل في `profiles` باسمك.
-- سجّل دخول بجوجل بنفس الإيميل: المفروض يدخل على نفس الحساب (Supabase بيربط الهويات لنفس الإيميل المؤكد). لو عمل حساب تاني، ابلغني قبل المرحلة 4.
-- بحساب A احفظ صف في `card_progress`. بحساب B حاول تقراه أو تعدله (من console المتصفح): لازم يرجع صفر صفوف.
-- حاول تدخل `card_id` غلط (مسافات أو علامات): لازم يترفض.
-- بدون تسجيل دخول (anon) جرّب تقرا `card_progress` و `profiles`: لازم يرجع خطأ صلاحيات.
+## 2. إنشاء الجداول
+1. من القائمة الجانبية افتح **SQL Editor** ثم **New query**.
+2. افتح الملف `supabase/migrations/0001_init.sql` من المشروع، انسخ كل محتواه والصقه، واضغط **Run**.
+3. لازم يظهر نجاح من غير أخطاء. افتح **Table Editor** وتأكد إن فيه `profiles` و`card_progress` و`admin_users`، وإن كل واحد عليه علامة RLS enabled. لو ظهر خطأ، ابعتلي نصه.
 
-## اللي مش متنفذ لحد الآن
-ملف SQL ما اتجرّبش على قاعدة فعلية (مفيش Postgres ولا network عندي)، فنفّذه واقرا أي خطأ يظهر وابعتهولي.
+## 3. مفاتيح الاتصال في `.env`
+1. انسخ `.env.example` باسم `.env` في فولدر المشروع.
+2. من **Project Settings > API** انسخ **Project URL** وحطه في `VITE_SUPABASE_URL`.
+3. انسخ **anon / publishable key** وحطه في `VITE_SUPABASE_ANON_KEY`. الاتنين عامين بالتصميم، والحماية من RLS.
+4. **ممنوع** تنسخ `service_role` أو أي secret key في `.env` أو أي ملف. ولا تبعتها في أي شات.
+5. اتأكد إن `.env` مش بيتضاف لـ git (اتضاف في `.gitignore`).
+
+## 4. تسجيل الدخول بإيميل وباسورد
+1. **Authentication > Providers > Email**: خليه Enabled وفعّل **Confirm email**.
+2. **Authentication > Sign In / Providers** (أو Policies حسب نسخة اللوحة): خلي الحد الأدنى للباسورد 8 أو أكتر.
+3. بعد كده لو عايز رسايل التأكيد توصل بعدد كبير، اضبط SMTP خاص بيك من **Authentication > SMTP Settings** (الخدمة الافتراضية ليها حد منخفض للرسايل).
+
+## 5. تسجيل الدخول بجوجل
+1. من Google Cloud Console اعمل مشروع، ثم **APIs & Services > OAuth consent screen** واكمل البيانات الأساسية.
+2. **Credentials > Create credentials > OAuth client ID** نوع **Web application**.
+3. في **Authorized redirect URIs** حط الرابط اللي بتديك إياه Supabase في **Authentication > Providers > Google** (شكله `https://<project>.supabase.co/auth/v1/callback`).
+4. انسخ **Client ID** و**Client Secret** من جوجل وحطهم في صفحة Google provider في Supabase وفعّله. الـ secret بيتحط في لوحة Supabase فقط.
+
+## 6. روابط الرجوع
+**Authentication > URL Configuration**:
+- **Site URL**: عنوان الموقع بعد النشر (أو `http://localhost:5173` وأنت بتجرب).
+- **Redirect URLs**: ضيف عنوان الموقع وعنوان `/reset-password` عليه، وعنوان التجربة المحلية `http://localhost:5173` و`http://localhost:5173/reset-password`.
+
+## 7. تشغيل المشروع
+```
+npm install
+npm run typecheck
+npm run build
+npm run check:secrets
+npm run dev
+```
+من غير `.env` المشروع بيشتغل برضه: التصفح مفتوح والتقدم بيتحفظ على الجهاز بس.
+
+## 8. اختبار يدوي (حسابين تجريبيين A و B)
+1. **تسجيل بإيميل:** سجّل حساب A، أكد من رسالة الإيميل، وادخل. تأكد إن صف اتعمل في `profiles` باسمك.
+2. **جوجل بنفس الإيميل:** اخرج وادخل بجوجل بنفس الإيميل. المفروض يدخل على نفس الحساب. لو اتعمل حساب تاني، ابلغني.
+3. **حفظ التقدم:** افتح كارت واضغط "خلصت الكارت". حدّث الصفحة وادخل من متصفح تاني بنفس الحساب: لازم يظهر منجز. شوف الصف في `card_progress`.
+4. **التقدم قبل الحساب:** من غير تسجيل، خلص كارت (بيتحفظ على الجهاز)، وبعدين سجّل دخول: لازم الكارت يفضل منجز ويتنقل للحساب.
+5. **عزل البيانات:** بحساب B جرّب تقرا أو تعدّل صفوف A من console المتصفح: لازم يرجع صفر صفوف أو خطأ.
+6. **بدون تسجيل (anon):** جرّب تقرا `card_progress` و`profiles` بالمفتاح العام بدون جلسة: لازم يتمنع.
+7. **إدخال غلط:** جرّب `card_id` فيه مسافات أو علامات: لازم يترفض.
+8. **نسيت الباسورد:** اطلب الرابط، افتحه، غيّر الباسورد وادخل بالجديد.
