@@ -4,8 +4,10 @@ import Bar from '../components/Bar'
 import RadarChart from '../components/RadarChart'
 import TrackCompare from '../components/TrackCompare'
 import TrackProfileCard from '../components/TrackProfileCard'
-import { DN, DN_PHRASE } from '../data/content'
+import { DN } from '../data/content'
+import { TRACKS } from '../data/tracks'
 import { latestResult } from '../lib/resultModel'
+import { normalise } from '../lib/recommend'
 import { scoreStage2 } from '../lib/stage2'
 import { useApp } from '../state/context'
 import { useMz } from '../state/useMz'
@@ -36,12 +38,12 @@ export default function Results() {
 
   // The explanation is built from the stored contributions, so it follows the current language (D2)
   // and names the dimensions that actually carried this match, with their own share of it.
+  // The student's six scores on 0..100, and a track's O*NET weights, shown beside each contribution.
+  const un = normalise(current.u)
+  const weightOf = (id: string) => TRACKS.find((track) => track.id === id)?.v ?? []
+  // The three dimensions that carried the match, named, against the weights O*NET gives this occupation.
   const why = (rec: (typeof current.top)[number]) =>
-    t('why', {
-      track: trackName(rec.id),
-      a: x(DN_PHRASE[rec.dims[0]]),
-      n: rec.shares?.[0] ?? 0,
-    })
+    t('why', { d1: x(DN[rec.dims[0]]), d2: x(DN[rec.dims[1]]), d3: x(DN[rec.dims[2]]) })
   const open = (id: string) => {
     setTid(id)
     navigate(`/tracks/${id}`)
@@ -69,16 +71,25 @@ export default function Results() {
             </div>
             <Bar p={rec.p} />
             <p className="mu sm">{why(rec)}</p>
+            <p className="mu sm">{t('contribLabel')}</p>
+            <p className="mu sm">{t('contribNote')}</p>
             <ul className="contrib">
-              {rec.dims.map((dim, k) => (
-                <li key={dim}>
-                  <span>{x(DN[dim])}</span>
-                  <span className="contrib-bar">
-                    <i style={{ width: `${Math.min(100, rec.shares[k] ?? 0)}%` }} />
-                  </span>
-                  <b>{rec.shares[k] ?? 0}%</b>
-                </li>
-              ))}
+              {[0, 1, 2, 3, 4, 5]
+                .sort((a, b) => (rec.shares[b] ?? 0) - (rec.shares[a] ?? 0) || a - b)
+                .map((dim) => (
+                  <li key={dim} className={rec.dims.includes(dim) ? undefined : 'minor'}>
+                    <span>
+                      {x(DN[dim])}{' '}
+                      <em className="mu">
+                        {Math.round((un[dim] ?? 0) * 100)} × {Math.round(weightOf(rec.id)[dim] ?? 0)}
+                      </em>
+                    </span>
+                    <span className="contrib-bar">
+                      <i style={{ width: `${Math.min(100, rec.shares[dim] ?? 0)}%` }} />
+                    </span>
+                    <b>{rec.shares[dim] ?? 0}%</b>
+                  </li>
+                ))}
             </ul>
             <TrackProfileCard trackId={rec.id} />
             <button className="btn g" onClick={() => open(rec.id)}>

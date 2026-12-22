@@ -38,14 +38,14 @@ export function parseResult(text: string | null): SavedResult | null {
       if (typeof row.id !== 'string' || typeof row.p !== 'number') return null
       if (!Array.isArray(dims) || dims.length < 2 || dims.length > 3) return null
       if (!dims.every((d) => Number.isInteger(d) && d >= 0 && d < 6)) return null
-      if (!Array.isArray(shares) || shares.length !== dims.length || !shares.every((s) => typeof s === 'number' && Number.isFinite(s))) return null
+      if (!Array.isArray(shares) || shares.length !== 6 || !shares.every((s) => typeof s === 'number' && Number.isFinite(s))) return null
       return { id: row.id, p: row.p, dims: dims as number[], shares: shares as number[] }
     })
     if (rows.some((r) => r === null)) return null
     let parsed = rows as SavedResult['top']
     // A result saved before the O*NET engine carries the old two-dimension shape. The score it holds
     // was made by a different rule, so it is rebuilt from the answers rather than shown as it was.
-    if (parsed.some((r) => r.dims.length !== 3)) {
+    if (parsed.some((r) => r.dims.length !== 3 || r.shares.length !== 6)) {
       parsed = recommend(answers as number[]).top.map((r) => ({ id: r.id, p: r.p, dims: [...r.dims], shares: [...r.shares] }))
     }
     // The stage-2 questions depend on the families the three span, so the top is what validates them.

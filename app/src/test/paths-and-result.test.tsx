@@ -61,6 +61,6 @@ describe('the saved Passion test result', () => {
     const second = renderApp('/results')
     expect(await firstHeading()).toHaveTextContent('Passion test: your top 3 paths')
     expect(recommended(second.container)).toEqual(before)
-    expect(screen.getAllByText(/carried \d+% of the match/)).toHaveLength(3)
+    expect(screen.getAllByText(/interests are what make this the closest fit/)).toHaveLength(3)
   })
 })

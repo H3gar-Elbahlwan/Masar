@@ -284,3 +284,9 @@ ul li bdi,.mz-bits{unicode-bidi:isolate}
 .contrib .contrib-bar{height:5px;background:var(--s2);border-radius:9px;overflow:hidden}
 .contrib .contrib-bar i{display:block;height:100%;background:var(--brt);border-radius:9px}
 .contrib b{text-align:end;color:var(--tx);font-weight:600}
+
+/* The saved result on the Passion test page, for a student who already finished. */
+.done-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.done-list li{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.contrib li.minor{opacity:.55}
+.contrib em{font-style:normal;font-size:.74rem}

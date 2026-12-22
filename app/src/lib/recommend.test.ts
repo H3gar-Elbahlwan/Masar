@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { QUESTIONS } from '../data/content'
 import { TRACKS } from '../data/tracks'
-import { normalise, recommend, type ScoredTrack } from './recommend'
+import { normalise, recommend, sharesOf, type ScoredTrack } from './recommend'
 import catalogCases from './recommend.catalog.cases.json'
 import legacy from './recommend.legacy.cases.json'
 
@@ -42,10 +42,33 @@ describe('recommendation engine on the 19-track catalog', () => {
         expect(r.p).toBeGreaterThanOrEqual(0)
         expect(r.p).toBeLessThanOrEqual(100)
         expect(r.dims).toHaveLength(3)
-        expect(r.shares).toHaveLength(3)
+        expect(r.shares).toHaveLength(6)
         if (i > 0) expect(top[i - 1].p).toBeGreaterThanOrEqual(r.p)
       })
     }
+  })
+
+  it('gives every one of the six dimensions a share, and the six add up to 100', () => {
+    for (const answers of allCombinations.slice(0, 300)) {
+      for (const rec of recommend(answers).top) {
+        expect(rec.shares).toHaveLength(6)
+        expect(rec.shares.reduce((sum, x) => sum + x, 0)).toBe(100) // exact, not nearly
+        rec.shares.forEach((share) => {
+          expect(share).toBeGreaterThanOrEqual(0)
+          expect(share).toBeLessThanOrEqual(100)
+        })
+        // The three kept as the strongest really are the three largest shares.
+        const sorted = [...rec.shares].sort((a, b) => b - a)
+        rec.dims.forEach((dim, k) => expect(rec.shares[dim]).toBe(sorted[k]))
+      }
+    }
+  })
+
+  it('rounds the shares so they still add up to 100, whatever the remainders are', () => {
+    expect(sharesOf([1, 1, 1, 0, 0, 0], 3)).toEqual([34, 33, 33, 0, 0, 0])
+    expect(sharesOf([1, 1, 1, 1, 1, 1], 6).reduce((a, b) => a + b, 0)).toBe(100)
+    expect(sharesOf([0, 0, 0, 0, 0, 0], 0)).toEqual([0, 0, 0, 0, 0, 0])
+    expect(sharesOf([5, 0, 0, 0, 0, 0], 5)).toEqual([100, 0, 0, 0, 0, 0])
   })
 
   it('is deterministic', () => {

@@ -64,7 +64,7 @@
   "locked": "Locked",
   "labMeta": "{{count}} steps · ~{{min}} min",
   "minutes": "{{count}} min",
-  "why": "{{track}} fits because {{a}} carried {{n}}% of the match.",
+  "why": "Your {{d1}}, {{d2}} and {{d3}} interests are what make this the closest fit, measured against the weights O*NET gives this occupation.",
   "notFound": "Page not found",
   "rmNote": "Sample roadmap structure. Real roadmaps and learning resources are added with the content library.",
   "themeToggle": "Toggle light/dark theme",
@@ -82,5 +82,11 @@
   "s2Stop": "Stop here and keep my three",
   "s2Saved": "Your three are still saved. You can narrow them any time from this page.",
   "s2Closest": "Your closest path",
-  "s2Others": "The other two are close to you."
+  "s2Others": "The other two are close to you.",
+  "qDoneTitle": "You already finished the test",
+  "qDoneBody": "Your result is saved. You can see it again, or take the test again from the start.",
+  "qDoneSee": "See my result",
+  "qDoneRetake": "Retake the test",
+  "contribLabel": "Where the match comes from",
+  "contribNote": "The six interest dimensions' shares of the contribution. They add up to 100%."
 }

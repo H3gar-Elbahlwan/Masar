@@ -17,7 +17,7 @@ describe('Passion test flow', () => {
     expect(container.querySelectorAll('.pn h3 .num')).toHaveLength(3)
     expect(container.querySelectorAll('.note')).toHaveLength(1)
     expect(container.querySelector('svg polygon')).toBeInTheDocument() // radar chart
-    expect(screen.getAllByText(/carried \d+% of the match/)).toHaveLength(3)
+    expect(screen.getAllByText(/interests are what make this the closest fit/)).toHaveLength(3)
   })
 
   it('shows the compatibility percentage for each recommendation, all inside 0..100', async () => {
@@ -48,11 +48,41 @@ describe('Passion test flow', () => {
     await answerQuiz(user, container, sheet(0))
     await firstHeading() // the results screen loads lazily
     await user.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(await firstHeading()).toHaveTextContent('Passion test') // the intro screen again
-    await user.click(screen.getByRole('button', { name: 'Start the test' }))
+    expect(await firstHeading()).toHaveTextContent('Passion test') // the test page, which now knows she finished
+    await user.click(screen.getByRole('button', { name: 'Retake the test' })) // a retake has to be chosen
     expect(screen.getByText(`Question 1/${total}`)).toBeInTheDocument()
     await answerQuiz(user, container, sheet(2)) // a second full run works
     expect(await firstHeading()).toHaveTextContent('Passion test: your top 3 paths')
+  })
+
+  it('shows the saved result when she comes back, instead of an empty test', async () => {
+    const first = renderApp('/discover')
+    await answerQuiz(first.user, first.container, sheet(0, 1, 2))
+    await firstHeading()
+    first.unmount()
+
+    // Coming back to the test page, the same saved result the dashboard and /results read is shown.
+    const back = renderApp('/discover')
+    expect(await firstHeading()).toHaveTextContent('Passion test')
+    expect(screen.getByText('You already finished the test')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Start the test' })).not.toBeInTheDocument()
+    expect(back.container.querySelectorAll('.done-list li')).toHaveLength(3) // her three, with their match
+
+    await back.user.click(screen.getByRole('button', { name: 'See my result' }))
+    expect(await firstHeading()).toHaveTextContent('Passion test: your top 3 paths')
+  })
+
+  it('starts from question one only when she deliberately retakes it', async () => {
+    const first = renderApp('/discover')
+    await answerQuiz(first.user, first.container, sheet(1))
+    await firstHeading()
+    first.unmount()
+
+    const back = renderApp('/discover')
+    await firstHeading()
+    await back.user.click(screen.getByRole('button', { name: 'Retake the test' }))
+    expect(screen.getByText(`Question 1/${total}`)).toBeInTheDocument()
+    expect(screen.queryByText('You already finished the test')).not.toBeInTheDocument()
   })
 
   it('a quiz that was left unfinished resumes where it stopped', async () => {
@@ -76,9 +106,9 @@ describe('Passion test flow', () => {
   it('shows the explanation in the language that is selected NOW (decision D2)', async () => {
     const { user, container } = renderApp('/discover')
     await answerQuiz(user, container, sheet(0, 1, 2))
-    expect(screen.getAllByText(/carried \d+% of the match/).length).toBe(3)
+    expect(screen.getAllByText(/interests are what make this the closest fit/).length).toBe(3)
     await user.click(screen.getByRole('button', { name: 'Switch language' }))
-    expect(screen.queryByText(/carried \d+% of the match/)).not.toBeInTheDocument()
-    expect(screen.getAllByText(/من التطابق/).length).toBe(3)
+    expect(screen.queryByText(/interests are what make this the closest fit/)).not.toBeInTheDocument()
+    expect(screen.getAllByText(/أوزان المهنة في O\*NET/).length).toBe(3)
   })
 })

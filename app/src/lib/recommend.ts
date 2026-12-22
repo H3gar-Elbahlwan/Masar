@@ -14,9 +14,10 @@ import type { QuizResult, Track } from '../types.ts'
  * 4. The compatibility percentage is that sum divided by the sum of the track's own weights, times
  *    100: how much of what this track asks for the student's interests actually cover. It is an
  *    honest 0..100, not a probability.
- * 5. Every dimension keeps its own contribution (student x weight). The three largest are stored with
- *    the result, with each one's share of the match, and the explanation sentence is built from them
- *    rather than from a fixed template.
+ * 5. Every dimension keeps its own contribution (student x weight). All six shares are stored with the
+ *    result and they add up to 100 (largest-remainder rounding, so the arithmetic is exact). The three
+ *    largest are also kept in order, and the explanation sentence is built from them rather than from a
+ *    fixed template.
  *
  * The percentage is a computed interest-compatibility figure: it is not an O*NET score, and it is not a
  * prediction of success. It is deliberately not shown as a caveat line in the interface (Hagar, this round);
@@ -30,6 +31,19 @@ import type { QuizResult, Track } from '../types.ts'
 export type ScoredTrack = Pick<Track, 'id' | 'v'>
 
 const DIMENSIONS = 6
+
+/** Shares that add up to 100 exactly, by largest remainder. An empty match gives all zeros. */
+export function sharesOf(contributions: readonly number[], total: number): number[] {
+  if (total <= 0) return contributions.map(() => 0)
+  const exact = contributions.map((c) => (c / total) * 100)
+  const out = exact.map((x) => Math.floor(x))
+  let left = 100 - out.reduce((sum, x) => sum + x, 0)
+  const order = exact
+    .map((x, j) => [x - Math.floor(x), j] as const)
+    .sort((a, b) => b[0] - a[0] || a[1] - b[1])
+  for (let k = 0; left > 0; k++, left--) out[order[k % order.length][1]] += 1
+  return out
+}
 
 /** The student's vector on a 0..1 scale, by its largest dimension. An all-zero vector stays zero. */
 export function normalise(u: readonly number[]): number[] {
@@ -64,17 +78,16 @@ export function recommend(answers: readonly number[], tracks: readonly ScoredTra
       const parts = track.v.map((weight, j) => un[j] * weight)
       const score = parts.reduce((sum, part) => sum + part, 0)
       const pct = asked > 0 ? (score / asked) * 100 : 0
-      // The dimensions that carried this match, largest first (ties keep dimension order).
+      // All six shares of the match, adding up to 100, plus the three dimensions that carried it.
       const ranked = parts
         .map((contribution, j) => ({ contribution, j }))
         .sort((a, b) => b.contribution - a.contribution || a.j - b.j)
-        .slice(0, 3)
       return {
         id: track.id,
         p: Math.round(pct),
         raw: pct,
-        dims: ranked.map((r) => r.j),
-        shares: ranked.map((r) => (score > 0 ? Math.round((r.contribution / score) * 100) : 0)),
+        dims: ranked.slice(0, 3).map((r) => r.j),
+        shares: sharesOf(parts, score),
       }
     })
     .sort((a, b) => b.raw - a.raw)

@@ -51,7 +51,7 @@ function seed(s2: { answers: (number | null)[]; status: Stage2Status; points: Re
   const { u } = recommend(answers)
   const p: Record<string, number> = { web: 80, sw: 78, mobile: 70 }
   const order = topOrder ?? ['web', 'sw', 'mobile']
-  const top = order.map((id, i) => ({ id, p: p[id], dims: i === 0 ? [0, 1, 2] : [1, 2, 0], shares: i === 0 ? [50, 30, 20] : [40, 40, 20] }))
+  const top = order.map((id, i) => ({ id, p: p[id], dims: i === 0 ? [0, 1, 2] : [1, 2, 0], shares: i === 0 ? [50, 30, 20, 0, 0, 0] : [40, 40, 20, 0, 0, 0] }))
   window.localStorage.setItem(RESULT_LOCAL_KEY, serializeResult({ answers, u: [...u], top, s2 }))
 }
 

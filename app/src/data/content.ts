@@ -18,20 +18,6 @@ export const DN: readonly Bi[] = [
   ['organized', 'المنظّم'],
 ]
 
-/**
- * How each RIASEC dimension is named inside the one-line explanation under a result.
- * DN above is the short label ("analytical"); this is the phrase that reads in a sentence
- * ("analysis and pattern-finding"). Same order as DN.
- */
-export const DN_PHRASE: readonly Bi[] = [
-  ['building and fixing things by hand', 'البناء والتصليح بإيدك'],
-  ['analysis and pattern-finding', 'التحليل ولقاء الأنماط'],
-  ['making and imagining things', 'العمل والتخيّل'],
-  ['working with people', 'الشغل مع الناس'],
-  ['leading and pushing things forward', 'القيادة ودفع الحاجات لقدام'],
-  ['organising and getting things exact', 'التنظيم والدقة'],
-]
-
 export const QUESTIONS: readonly QuizQuestion[] = [
   {
     prompt: ["If nobody paid you, you would still spend a weekend…", "حتى لو محدش هيدفعلك، هتقضي الويك إند في…"],

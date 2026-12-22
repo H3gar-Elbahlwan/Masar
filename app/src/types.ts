@@ -48,7 +48,7 @@ export interface Recommendation {
   id: string // track id
   p: number // compatibility percentage, 0..100
   dims: readonly number[] // the three dimensions that carried the match, strongest first
-  shares: readonly number[] // each of those dimensions' share of the match, in percent
+  shares: readonly number[] // all six dimensions' share of the match, in percent, adding up to 100
 }
 
 export interface QuizResult {

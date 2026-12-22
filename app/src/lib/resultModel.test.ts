@@ -6,9 +6,9 @@ const base = (id: string) => ({
   answers: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   u: [1, 2, 3, 4, 5, 6],
   top: [
-    { id, p: 80, dims: [0, 1, 2], shares: [50, 30, 20] },
-    { id: 'sw', p: 70, dims: [1, 2, 0], shares: [45, 35, 20] },
-    { id: 'net', p: 60, dims: [0, 2, 1], shares: [40, 40, 20] },
+    { id, p: 80, dims: [0, 1, 2], shares: [50, 30, 20, 0, 0, 0] },
+    { id: 'sw', p: 70, dims: [1, 2, 0], shares: [20, 45, 35, 0, 0, 0] },
+    { id: 'net', p: 60, dims: [0, 2, 1], shares: [40, 0, 40, 0, 20, 0] },
   ],
 })
 const s2 = (status: Stage2State['status'], first = 0): Stage2State => ({
