@@ -14,8 +14,8 @@ import { answerQuiz, firstHeading, renderApp } from './helpers'
 afterEach(cleanup)
 
 describe('Passion test: question structure', () => {
-  it('has 12 questions, each with 3 options and 6 weights', () => {
-    expect(QUESTIONS).toHaveLength(12)
+  it('has 20 questions, each with 3 options and 6 weights', () => {
+    expect(QUESTIONS).toHaveLength(20)
     for (const q of QUESTIONS) {
       expect(q.options).toHaveLength(3)
       for (const o of q.options) expect(o.w).toHaveLength(6)
@@ -44,38 +44,45 @@ describe('Passion test: question structure', () => {
   })
 })
 
-// One answer pattern per track (A, B or C for each of the 12 questions) that puts the track in the top 3.
-// One answer sheet per track that puts the track in the top 3. Regenerated for the O*NET weights:
-// the old hand-authored patterns no longer reach their track, because the O*NET profiles are closer together.
-// Each sheet was found by searching answer sheets for the track's own best rank.
-// One answer sheet per track that puts the track in the top 3. Regenerated for the O*NET 0-100 weights:
-// each sheet was found by searching answer sheets for that track's own best rank.
-// One answer sheet per track that puts the track in the top 3. Regenerated after the weight rebalance:
-// each sheet was found by searching answer sheets for that track's own best rank.
+// One answer sheet per track (A, B or C for each of the 20 questions) that puts the track in the top 3.
+// Regenerated for the shape-based engine: each sheet is the best rank found for that track.
+// mobile shares its O*NET weights with sw by design, so it reaches the top 3 beside sw but never above it.
 const PATTERNS: Record<string, string> = {
-  sw: 'AAACAABABBBC',
-  web: 'ABBABABABBBC',
-  mobile: 'AAACAABABBBC',
-  net: 'CCABCCBBBCBB',
-  cloud: 'BAAACCCACABC',
-  devops: 'AABABCBCACAB',
-  nsec: 'AACBCCCBAABB',
-  soc: 'ABCCABAACCCC',
-  pen: 'ACBCACBAACCB',
-  data: 'ACCABAAACAAA',
-  ds: 'BBBAAAACABBC',
-  ai: 'BABACCBAACCA',
-  ml: 'AACAABABACAC',
-  ux: 'BABBBACCABCB',
-  gd: 'ACBCABAABABC',
-  mg: 'BCABBABCAACB',
-  ve: 'CBACABBAABCA',
-  cc: 'BBBCCBBCBBAC',
-  mkt: 'CABCBABACACC',
+  sw: 'CAABAAAAAAACABBBABCC',
+  web: 'CAACAACBCCACCBABACCB',
+  net: 'AABBAAAACCABAAACCABA',
+  cloud: 'BAACCAAAAAAAAAAAAAAA',
+  devops: 'CAACBBAACCACAABBBAAB',
+  nsec: 'BABCAAAAAAAAAAAAAAAA',
+  soc: 'BBBCABBCCCBBAAABAAAA',
+  pen: 'CBAABACABCACABABAACA',
+  data: 'AABABAAACAACABABBBAB',
+  ds: 'CCABAAAABCABCAABAACC',
+  ai: 'CABABAAABCAAACCBAACB',
+  ml: 'AAABBACACABBABABBABC',
+  ux: 'ACCBABCBBCACCBACACCB',
+  gd: 'BCCBBAAABBCBCCCAACAC',
+  mg: 'BAABABAAAABCCBACCCCC',
+  ve: 'ABCBBABACAACBCBCBCCA',
+  cc: 'BACBBAACCCBBCACCCBCC',
+  mkt: 'BCBCCBACCCBBAAAABBAA',
 }
 
-describe('Passion test: every track can reach the top 3', () => {
-  it('has a pattern for each of the 19 tracks', () => expect(Object.keys(PATTERNS).sort()).toEqual(TRACKS.map((t) => t.id).sort()))
+// mobile is absent on purpose: it carries the same O*NET profile as sw, and the engine keeps one of a
+// duplicate pair, so sw represents both.
+const REACHABLE = TRACKS.map((t) => t.id).filter((id) => id !== 'mobile')
+
+describe('Passion test: every distinct track can reach the top 3', () => {
+  it('has a pattern for each distinct track', () => expect(Object.keys(PATTERNS).sort()).toEqual(REACHABLE.sort()))
+  it('never shows two tracks that carry the same profile', () => {
+    // Software and Mobile are the only identical pair in the catalog: they must never share a top three.
+    for (let seed = 1; seed <= 400; seed++) {
+      const answers = QUESTIONS.map((_, i) => (seed * (i + 7)) % 3)
+      const ids = recommend(answers).top.map((r) => r.id)
+      expect(ids.includes('sw') && ids.includes('mobile')).toBe(false)
+      expect(new Set(ids).size).toBe(ids.length)
+    }
+  })
   it.each(Object.entries(PATTERNS))('%s', (id, letters) => {
     const answers = [...letters].map((c) => 'ABC'.indexOf(c))
     expect(answers).toHaveLength(QUESTIONS.length)

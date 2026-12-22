@@ -64,7 +64,7 @@
   "locked": "Locked",
   "labMeta": "{{count}} steps · ~{{min}} min",
   "minutes": "{{count}} min",
-  "why": "Your {{d1}}, {{d2}} and {{d3}} interests are what make this the closest fit, measured against the weights O*NET gives this occupation.",
+  "why": "Your {{d1}}, {{d2}} and {{d3}} interests stand out most in your answers, and that shape is what lines up with how O*NET describes this occupation.",
   "notFound": "Page not found",
   "rmNote": "Sample roadmap structure. Real roadmaps and learning resources are added with the content library.",
   "themeToggle": "Toggle light/dark theme",
@@ -74,7 +74,7 @@
   "paths": "Paths",
   "profile": "Profile",
   "s2Title": "Your top 3 paths",
-  "s2Body": "You can narrow these three to one. A few more questions, deeper in the technical side than the first 12. A minute or two.",
+  "s2Body": "You can narrow these three to one. A few more questions, deeper in the technical side than the first 20. A minute or two.",
   "s2Footer": "You can stop at any point and keep your three.",
   "s2Primary": "Narrow them to one",
   "s2Secondary": "Keep my three",
@@ -88,5 +88,6 @@
   "qDoneSee": "See my result",
   "qDoneRetake": "Retake the test",
   "contribLabel": "Where the match comes from",
-  "contribNote": "The six interest dimensions' shares of the contribution. They add up to 100%."
+  "contribNote": "How much each of the six interests carries of that shape. They add up to 100%.",
+  "noCloseMatch": "Nothing here is a close match yet. These three are the nearest, and you can take the test again whenever you want."
 }

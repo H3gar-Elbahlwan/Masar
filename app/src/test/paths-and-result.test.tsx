@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { QUESTIONS } from '../data/content'
 import master from '../data/master/masar-master-merged.json'
 import { buildModel, pathCardCount, trackLabel } from '../data/master/model'
 import type { Master } from '../data/master/types'
@@ -52,7 +53,7 @@ describe('path totals come from one list', () => {
 describe('the saved Passion test result', () => {
   it('is still there after a reload, so the results page opens on its own', async () => {
     const { user, container, unmount } = renderApp('/discover')
-    await answerQuiz(user, container, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+    await answerQuiz(user, container, QUESTIONS.map(() => 1))
     expect(await firstHeading()).toHaveTextContent('Passion test: your top 3 paths')
     const before = recommended(container)
     expect(before).toHaveLength(3)
@@ -61,6 +62,6 @@ describe('the saved Passion test result', () => {
     const second = renderApp('/results')
     expect(await firstHeading()).toHaveTextContent('Passion test: your top 3 paths')
     expect(recommended(second.container)).toEqual(before)
-    expect(screen.getAllByText(/interests are what make this the closest fit/)).toHaveLength(3)
+    expect(screen.getAllByText(/that shape is what lines up with how O\*NET describes this occupation/)).toHaveLength(3)
   })
 })

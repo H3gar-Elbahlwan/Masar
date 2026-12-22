@@ -5,9 +5,7 @@ import RadarChart from '../components/RadarChart'
 import TrackCompare from '../components/TrackCompare'
 import TrackProfileCard from '../components/TrackProfileCard'
 import { DN } from '../data/content'
-import { TRACKS } from '../data/tracks'
 import { latestResult } from '../lib/resultModel'
-import { normalise } from '../lib/recommend'
 import { scoreStage2 } from '../lib/stage2'
 import { useApp } from '../state/context'
 import { useMz } from '../state/useMz'
@@ -38,8 +36,6 @@ export default function Results() {
   // The explanation is built from the stored contributions, so it follows the current language (D2)
   // and names the dimensions that actually carried this match, with their own share of it.
   // The student's six scores on 0..100, and a track's O*NET weights, shown beside each contribution.
-  const un = normalise(current.u)
-  const weightOf = (id: string) => TRACKS.find((track) => track.id === id)?.v ?? []
   // The three dimensions that carried the match, named, against the weights O*NET gives this occupation.
   const why = (rec: (typeof current.top)[number]) =>
     t('why', { d1: x(DN[rec.dims[0]]), d2: x(DN[rec.dims[1]]), d3: x(DN[rec.dims[2]]) })
@@ -54,6 +50,9 @@ export default function Results() {
       <h1 style={{ fontSize: 'clamp(2rem,5vw,3rem)' }}>
         {mz.t(winner ? 'passionClosestTitle' : 'passionResultsTitle')}
       </h1>
+      {/* No positive similarity anywhere in the catalog: say so plainly instead of letting three 0% cards
+          imply a fit that is not there. The threshold is the engine's own zero, not a chosen number. */}
+      {!winner && current.top[0]?.p === 0 && <p className="mu">{t('noCloseMatch')}</p>}
       {winner && <p className="s2-verdict">{t('s2Closest')}</p>}
       {shown.map((id, i) => {
         const rec = byId.get(id)
@@ -83,7 +82,8 @@ export default function Results() {
                     <span>
                       {x(DN[dim])}{' '}
                       <em className="mu">
-                        {Math.round((un[dim] ?? 0) * 100)} × {Math.round(weightOf(rec.id)[dim] ?? 0)}
+                        {/* The share is what this interest carries of the match; the engine's two centred
+                            factors multiply to it, and showing them raw would not read as a product. */}
                       </em>
                     </span>
                     <span className="contrib-bar">

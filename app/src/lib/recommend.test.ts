@@ -99,14 +99,18 @@ describe('recommendation engine on the 19-track catalog', () => {
 })
 
 describe('ranking uses the raw score, not the rounded percentage', () => {
-  /** The raw weighted-sum percentage for one track, computed here so the order can be checked independently. */
+  /** The raw shape score for one track, computed here so the order can be checked independently. */
   const rawFor = (answers: readonly number[], id: string) => {
     const u = Array.from({ length: 6 }, () => 0)
     answers.forEach((choice, q) => QUESTIONS[q].options[choice].w.forEach((w, j) => (u[j] += w)))
     const un = normalise(u)
+    const mean = (v: readonly number[]) => v.reduce((s, x) => s + x, 0) / (v.length || 1)
+    const cu = un.map((x) => x - mean(un))
     const v = TRACKS.find((tr) => tr.id === id)!.v
-    const asked = v.reduce((s, w) => s + w, 0)
-    return asked > 0 ? (v.reduce((s, w, j) => s + un[j] * w, 0) / asked) * 100 : 0
+    const cv = v.map((x) => x - mean(v))
+    const dot = cv.reduce((s, w, j) => s + w * cu[j], 0)
+    const den = (Math.hypot(...cu) || 1) * (Math.hypot(...cv) || 1)
+    return (dot / den) * 100
   }
 
   it('orders the three by their real score, and only then rounds what it shows', () => {
@@ -115,7 +119,7 @@ describe('ranking uses the raw score, not the rounded percentage', () => {
       const raw = top.map((r) => rawFor(answers, r.id))
       expect(raw[0]).toBeGreaterThanOrEqual(raw[1])
       expect(raw[1]).toBeGreaterThanOrEqual(raw[2])
-      expect(top.map((r) => r.p)).toEqual(raw.map((x) => Math.round(x)))
+      expect(top.map((r) => r.p)).toEqual(raw.map((x) => Math.max(0, Math.min(100, Math.round(x)))))
     }
   })
 

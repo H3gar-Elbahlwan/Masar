@@ -115,6 +115,75 @@ export const QUESTIONS: readonly QuizQuestion[] = [
       { label: ["Pushing hard to hit a monthly target", "الضغط عشان توصل لرقم شهري"], w: [0, 1, 2, 0, 2, 1] },
     ],
   },
+  // Questions 13 to 20. Added after the stage-1 discrimination analysis: the first twelve left the six
+  // dimensions level but separated the closest track pairs by a point or less. These eight are written
+  // against the pairs that tied most (net/cloud, devops/pen, net/pen, devops/net, gd/mg, ds/ml, pen/soc,
+  // cc/mkt) and they are weight-balanced with the first twelve: every dimension carries exactly 36
+  // points across all options, so no dimension is favoured by the question set itself.
+  {
+    prompt: ["Something you depend on breaks at the worst moment. What do you actually do first?", "حاجة بتعتمد عليها بتبوظ في أسوأ وقت. بتعمل إيه أول حاجة؟"],
+    options: [
+      { label: ["Trace the fault back to the line that caused it", "تتبع المشكلة لحد السطر اللي سببها"], w: [4, 3, 1, 0, 1, 2] },
+      { label: ["Rebuild the broken part sturdier than it was", "تعيد بناء الجزء اللي اتكسر أقوى من الأول"], w: [4, 1, 1, 0, 1, 2] },
+      { label: ["Redesign how it works so it cannot break that way again", "تعيد تصميمه بحيث ميبوظش بالطريقة دي تاني"], w: [1, 0, 4, 1, 2, 1] },
+    ],
+  },
+  {
+    prompt: ["You have a free Saturday and a small budget. Which of these would you actually finish?", "عندك سبت فاضي وميزانية صغيرة. أنهي واحد فيهم هتخلصه فعلًا؟"],
+    options: [
+      { label: ["Sell something small to strangers and see who buys", "تبيع حاجة صغيرة لناس متعرفهاش وتشوف مين هيشتري"], w: [0, 1, 1, 4, 3, 1] },
+      { label: ["Teach a group of beginners something you know", "تعلّم مجموعة مبتدئين حاجة بتعرفها"], w: [0, 1, 1, 4, 1, 2] },
+      { label: ["Redo a room so it finally feels right", "تظبّط أوضة من الأول لحد ما تحس إنها بقت مظبوطة"], w: [4, 1, 4, 0, 0, 0] },
+    ],
+  },
+  {
+    prompt: ["Two projects, same deadline. Which one would you rather be judged on?", "مشروعين ومعاد واحد. تحب يتحكم عليك في أنهي واحد؟"],
+    options: [
+      { label: ["The one where the numbers came out clean and correct", "اللي فيه الأرقام طلعت مظبوطة وسليمة"], w: [0, 4, 0, 0, 1, 2] },
+      { label: ["The one where what you built actually runs in the real world", "اللي عملته فيه شغال فعلًا في الدنيا الحقيقية"], w: [4, 1, 0, 0, 1, 0] },
+      { label: ["The one where people used it and changed what they do", "اللي الناس استخدمته وغيّرت طريقة شغلها بسببه"], w: [0, 1, 1, 4, 2, 1] },
+    ],
+  },
+  {
+    prompt: ["A team is stuck. What do you usually end up doing?", "فريق واقف ومش عارف يكمل. إنت عادةً بتعمل إيه؟"],
+    options: [
+      { label: ["Push for a decision and take it on", "تزنق عليهم لحد ما يتاخد قرار وتتحمل نتيجته"], w: [1, 1, 0, 1, 4, 0] },
+      { label: ["Find the information nobody checked", "تدوّر على المعلومة اللي محدش راجعها"], w: [0, 4, 0, 1, 1, 2] },
+      { label: ["Keep the group talking until they agree", "تخلّي الكلام ماشي بينهم لحد ما يتفقوا"], w: [0, 0, 4, 4, 1, 0] },
+    ],
+  },
+  {
+    prompt: ["Which mistake in your own work would bother you most?", "أنهي غلطة في شغلك هتضايقك أكتر؟"],
+    options: [
+      { label: ["Something shipped that was never checked", "حاجة طلعت ومحدش راجعها"], w: [0, 3, 0, 0, 1, 3] },
+      { label: ["Something correct that nobody wanted", "حاجة صح بس محدش كان عايزها"], w: [0, 1, 4, 4, 0, 1] },
+      { label: ["Something safe that solved nothing", "حاجة آمنة بس محلتش أي حاجة"], w: [4, 0, 1, 0, 3, 1] },
+    ],
+  },
+  {
+    prompt: ["You get one afternoon with someone very good at what you want to do. What do you ask for?", "عندك نص يوم مع حد شاطر جدًا في اللي نفسك تعمله. هتطلب منه إيه؟"],
+    options: [
+      { label: ["Show me how you spot a problem before it happens", "وريني إزاي بتلاحظ المشكلة قبل ما تحصل"], w: [4, 4, 0, 1, 1, 2] },
+      { label: ["Show me how you get people to back an idea", "وريني إزاي بتخلي الناس تساند فكرة"], w: [0, 1, 1, 4, 4, 1] },
+      { label: ["Show me how you make the work come out finished", "وريني إزاي بتخلّي الشغل طالع مظبوط من الآخر"], w: [4, 0, 4, 0, 1, 2] },
+    ],
+  },
+  {
+    prompt: ["Which of these would you keep doing even if it never got easier?", "أنهي واحد فيهم هتفضل تعمله حتى لو عمره ما بقى أسهل؟"],
+    options: [
+      { label: ["Keeping a system tidy and predictable", "تخلّي النظام مرتّب ومتوقّع"], w: [4, 1, 0, 0, 1, 4] },
+      { label: ["Explaining hard things until someone gets it", "تشرح الحاجة الصعبة لحد ما حد يفهمها"], w: [0, 1, 0, 4, 1, 2] },
+      { label: ["Starting from a blank page and building something new", "تبدأ من ورقة فاضية وتبني حاجة جديدة"], w: [1, 1, 4, 0, 3, 1] },
+    ],
+  },
+  {
+    prompt: ["You are handed a messy folder and a deadline. Your first move?", "حد سلمك فولدر ملخبط ومعاه معاد. أول حركة بتعملها؟"],
+    options: [
+      { label: ["Sort it into a structure that will hold", "ترتّبه في نظام هيمسك"], w: [1, 1, 1, 0, 1, 4] },
+      { label: ["Pull the numbers out and look for what matters", "تطلع الأرقام وتشوف المهم فيها"], w: [0, 4, 0, 0, 1, 1] },
+      { label: ["Rewrite it so a person can follow it", "تعيد كتابته بحيث حد يقدر يمشي وراه"], w: [0, 1, 4, 4, 1, 1] },
+    ],
+  },
 ]
 
 export const LAB_STEPS: readonly LabStep[] = [

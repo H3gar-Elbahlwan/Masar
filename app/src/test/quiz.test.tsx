@@ -17,7 +17,7 @@ describe('Passion test flow', () => {
     expect(container.querySelectorAll('.pn h3 .num')).toHaveLength(3)
     expect(container.querySelectorAll('.note')).toHaveLength(1)
     expect(container.querySelector('svg polygon')).toBeInTheDocument() // radar chart
-    expect(screen.getAllByText(/interests are what make this the closest fit/)).toHaveLength(3)
+    expect(screen.getAllByText(/that shape is what lines up with how O\*NET describes this occupation/)).toHaveLength(3)
   })
 
   it('shows the compatibility percentage for each recommendation, all inside 0..100', async () => {
@@ -106,9 +106,9 @@ describe('Passion test flow', () => {
   it('shows the explanation in the language that is selected NOW (decision D2)', async () => {
     const { user, container } = renderApp('/discover')
     await answerQuiz(user, container, sheet(0, 1, 2))
-    expect(screen.getAllByText(/interests are what make this the closest fit/).length).toBe(3)
+    expect(screen.getAllByText(/that shape is what lines up with how O\*NET describes this occupation/).length).toBe(3)
     await user.click(screen.getByRole('button', { name: 'Switch language' }))
-    expect(screen.queryByText(/interests are what make this the closest fit/)).not.toBeInTheDocument()
-    expect(screen.getAllByText(/أوزان المهنة في O\*NET/).length).toBe(3)
+    expect(screen.queryByText(/that shape is what lines up with how O\*NET describes this occupation/)).not.toBeInTheDocument()
+    expect(screen.getAllByText(/وصف O\*NET للمهنة/).length).toBe(3)
   })
 })

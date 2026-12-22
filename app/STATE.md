@@ -421,3 +421,34 @@ Effect, measured over 20,000 seeded random answer sheets: the top-3 spread widen
 ## Round: the approved copy for the contribution block
 
 The block label is "Where the match comes from" / "التطابق جاي منين", with the clarifying line "The six interest dimensions' shares of the contribution. They add up to 100%." / "نصيب كل بعد من الأبعاد الستة في المساهمة. مجموعهم 100%." under it. The explanation sentence no longer carries a percentage: "Your {{d1}}, {{d2}} and {{d3}} interests are what make this the closest fit, measured against the weights O*NET gives this occupation." / "اهتمامك بـ{{d1}} و{{d2}} و{{d3}} هو اللي خلا المسار ده أقرب واحد ليك، مقارنة بأوزان المهنة في O*NET." It names the three dimensions with their short labels (DN), which is what the sentence grammar needs, so `DN_PHRASE` was removed. The what-it-is line follows it directly, so the sentence does not repeat it.
+
+## Round: stage 1 grows to 20 questions, and what the discrimination analysis found (this round)
+
+Stage 1 is now 20 questions (`src/data/content.ts`), three options each, and the eight new ones are
+weight-balanced with the first twelve: every one of the six dimensions still carries exactly 36 points
+across all options, so the question set itself favours no dimension. They were written against the
+track pairs that tied most often (net/cloud, devops/pen, net/pen, devops/net, gd/mg, ds/ml, pen/soc,
+cc/mkt). The offer copy on the results page now says "the first 20", and the per-track answer patterns
+in `src/test/passion-test.test.tsx` were regenerated for 20 questions.
+
+Measured on the real data, before and after (200,000 random answer sheets each, plus an exhaustive
+enumeration of all 531,441 twelve-question sheets):
+
+| measure | 12 questions | 20 questions |
+| --- | --- | --- |
+| sheets where #1 and #2 show the same percentage | 38.6% | 38.9% |
+| median gap between #1 and #2 | 1 point | 1 point |
+| distinct ordered top-three results (200k samples) | 736 | 751 |
+| distinct tracks that can come first | 17 | 17 |
+
+So the extra eight questions do not improve discrimination, and the build does not claim they do. The
+limit is not the number of items. At a fixed student vector the coverage percentage across the 19
+tracks spans 0.1 points, while one fixed track spans 24 to 100 across answer sheets: the O*NET
+profiles sit almost on top of each other in the direction that decides the ranking, and the display
+rounds away what little is left.
+
+What does move it, measured the same way and not shipped: ranking by profile shape (centred cosine)
+instead of the coverage ratio takes display ties from 38.6% to 8.1% at 12 questions and 8.5% at 20,
+with the median raw gap going from 0.65 to 6.5 points. It changes every percentage on the site, so it
+is a post-defence change, not a pre-defence one. `sw` and `mobile` carry identical O*NET weights by
+design, so no question set can separate them; stage 2 does.
