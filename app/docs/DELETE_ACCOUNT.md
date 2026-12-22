@@ -49,11 +49,12 @@ again. In that state the button honestly reports that nothing was deleted.
 
 Two other things worth knowing:
 
-- Stage 2 of the Passion test is kept in the saved result on the device only. The account table
-  `quiz_results` has no column for it, so a student who signs in on a second device sees the three
-  again and can narrow them there. Adding it needs a `s2 jsonb` column on `quiz_results` plus the
-  select and upsert in `src/state/useSavedResult.ts`. Stage 1, the three and the fit index are in the
-  account as before.
+- Stage 2 of the Passion test is now kept with the account result too, in `quiz_results.s2`
+  (migration `0007_quiz_results_s2.sql`). Run that migration in the Supabase SQL Editor to switch it
+  on. Until it is run, nothing breaks: the app tries the full row, and when the column is missing it
+  writes the row it has always written, so stage 1, the three and the fit index are saved exactly as
+  before and the narrowing stays on the device. With the column in place, a student on a second
+  device or a cleared browser gets the narrowed single track back.
 - A deleted account cannot be undeleted. That is the point, but it means the button must not be
   clicked by mistake: it asks first, and the warning copy says the delete cannot be undone.
 

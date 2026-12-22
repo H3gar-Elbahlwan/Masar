@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fromRow, readDeviceResult, toRow, writeDeviceResult, type SavedResult } from '../lib/resultModel'
+import { readDeviceResult, writeDeviceResult, type SavedResult } from '../lib/resultModel'
+import { selectResultRow, upsertResultRow } from '../lib/resultRow'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './authContext'
 
@@ -20,10 +21,10 @@ export function useSavedResult() {
     let live = true
     ;(async () => {
       try {
-        const { data, error: e } = await client.from('quiz_results').select('answers, u, top').maybeSingle()
-        if (e) throw e
-        const found = data ? fromRow(data as Record<string, unknown>) : null
-        if (!found && device) await client.from('quiz_results').upsert(toRow(uid, device), { onConflict: 'user_id' })
+        const { result: found, error: e } = await selectResultRow(client)
+        if (e) throw new Error('quiz_results could not be read')
+        // A result taken before signing up is uploaded once, so it is not lost on the next device.
+        if (!found && device) await upsertResultRow(client, uid, device)
         if (live) setAccount({ uid, result: found ?? device })
       } catch {
         if (live) setError(true)
@@ -44,10 +45,9 @@ export function useSavedResult() {
       setDevice(result)
       if (!uid || !supabase) return
       setAccount({ uid, result })
-      supabase
-        .from('quiz_results')
-        .upsert(toRow(uid, result), { onConflict: 'user_id' })
-        .then(({ error: e }: { error: unknown }) => setError(!!e))
+      // Keeps the narrowing in the account when the s2 column exists, and saves stage 1 only when it
+      // does not, so the result is never lost to a missing column.
+      void upsertResultRow(supabase, uid, result).then(({ error: e }) => setError(e))
     },
     [uid],
   )

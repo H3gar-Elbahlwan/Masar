@@ -97,15 +97,26 @@ export function writeDeviceResult(r: SavedResult): void {
 }
 
 /**
- * The row in the database uses columns `answers`, `u` and `top`. Stage 2 is not one of its columns yet
- * (that needs a migration), so it is kept in the device copy only; see docs/DELETE_ACCOUNT.md.
+ * The row in the database uses columns `answers`, `u`, `top` and `s2`. The `s2` column comes from
+ * migration 0007; until it is run, `toLegacyRow` is the copy that still writes, so a student on
+ * another device or a cleared browser keeps their narrowing once the column exists.
  */
 export function toRow(userId: string, r: SavedResult) {
+  return { user_id: userId, answers: r.answers, u: r.u, top: r.top, s2: r.s2 ?? null }
+}
+
+/** The row as it was before migration 0007: the columns that have always existed. */
+export function toLegacyRow(userId: string, r: SavedResult) {
   return { user_id: userId, answers: r.answers, u: r.u, top: r.top }
 }
 
+/**
+ * Reads a row back. `s2` is absent on rows written before migration 0007 and on any row from a table
+ * that does not have the column yet, so it goes through the same validation as the device copy and
+ * drops only the narrowing, never stage 1.
+ */
 export function fromRow(row: Record<string, unknown>): SavedResult | null {
-  return parseResult(JSON.stringify({ answers: row.answers, u: row.u, top: row.top }))
+  return parseResult(JSON.stringify({ answers: row.answers, u: row.u, top: row.top, s2: row.s2 ?? null }))
 }
 
 type ResultLike = { answers?: readonly number[]; top: readonly { id: string }[]; s2?: Stage2State | null }

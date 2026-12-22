@@ -33,7 +33,6 @@ export default function Results() {
   const winner = tally?.winner ?? null
   // Narrowed: the winner is the result, and the other two are listed under it, clearly secondary.
   const shown = winner ? [winner] : ids
-  const others = winner ? ids.filter((id) => id !== winner) : []
   const byId = new Map(current.top.map((rec) => [rec.id, rec]))
 
   // The explanation is built from the stored contributions, so it follows the current language (D2)
@@ -98,27 +97,6 @@ export default function Results() {
           </div>
         )
       })}
-      {/* After stage 2 the other two stay available, but they are not part of the verdict. */}
-      {winner && others.length > 0 && (
-        <div className="pn">
-          <p className="mu sm">{t('s2Others')}</p>
-          {others.map((id) => {
-            const rec = byId.get(id)
-            if (!rec) return null
-            return (
-              <div className="row" key={id} style={{ justifyContent: 'space-between' }}>
-                <span>{trackName(rec.id)}</span>
-                <span className="mu sm">
-                  {rec.p}% {t('mt')}
-                </span>
-                <button className="btn g" onClick={() => open(rec.id)}>
-                  {t('open')}
-                </button>
-              </div>
-            )
-          })}
-        </div>
-      )}
       {/* Stage 2 is offered after the three are shown, and never forced. */}
       {!s2 && offer && (
         <div className="pn">
@@ -135,6 +113,7 @@ export default function Results() {
           </p>
         </div>
       )}
+      {/* A narrowing that was started and left is picked up again from here, never restarted. */}
       {s2 && s2.status !== 'done' && (
         <div className="pn">
           <p>{t('s2Saved')}</p>
@@ -143,7 +122,8 @@ export default function Results() {
           </button>
         </div>
       )}
-      <TrackCompare ids={ids} />
+      {/* Narrowed, the result is one path: the three-way comparison belongs to the stage-1 view. */}
+      {!winner && <TrackCompare ids={ids} />}
       <div className="pn">
         <h3>{t('prof')}</h3>
         <RadarChart values={current.u} />

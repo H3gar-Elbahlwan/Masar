@@ -108,7 +108,7 @@ describe('stage 2 of the Passion test', () => {
     expect(await screen.findByText('Question 3 of 6')).toBeInTheDocument()
   })
 
-  it('presents one track as the result, with the other two listed under it as secondary', async () => {
+  it('shows only the narrowed track after stage 2, with the other two gone', async () => {
     const { user, container } = renderApp('/discover')
     const answers = sheet([0, 1, 2])
     await answerQuiz(user, container, answers)
@@ -127,10 +127,22 @@ describe('stage 2 of the Passion test', () => {
     expect(await screen.findByText('Your closest path')).toBeInTheDocument()
     expect(numbered(container)).toHaveLength(1) // one result, not three
     expect(numbered(container)[0]).toContain(name(winner as string))
-    expect(screen.getByText('The other two are close to you.')).toBeInTheDocument()
+    // The verdict is one path: the other two are not listed, and the three-way comparison is gone.
+    expect(screen.queryByText('The other two are close to you.')).not.toBeInTheDocument()
     const secondary = top.filter((rec) => rec.id !== winner).map((rec) => name(rec.id))
-    for (const other of secondary) expect(container.textContent).toContain(other)
+    for (const other of secondary) expect(container.textContent).not.toContain(other)
+    expect(screen.queryByText('Not sure? Compare the three.')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Keep my three' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the three cards and the comparison before stage 2 is taken', async () => {
+    const { user, container } = renderApp('/discover')
+    await answerQuiz(user, container, sheet([0, 1, 2]))
+    await firstHeading()
+    expect(numbered(container)).toHaveLength(3)
+    expect(screen.queryByText('Your closest path')).not.toBeInTheDocument()
+    expect(screen.getByText('Not sure? Compare the three.')).toBeInTheDocument()
+    expect(offered()).toBeInTheDocument()
   })
 
   it('settles a tie on exactly one track, and the same answers always give the same one', async () => {

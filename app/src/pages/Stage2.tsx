@@ -25,16 +25,19 @@ export default function Stage2Page() {
   const mz = useMz()
   const { saved, save } = useSavedResult()
   const current = latestResult(result, saved)
-  const [answers, setAnswers] = useState<Stage2Answer[]>(() =>
-    current?.s2?.answers ?? emptyStage2Answers(current ? current.top.map((rec) => rec.id) : []),
-  )
+  // The answers are derived on every render, not captured once at mount: the saved result can arrive a
+  // moment after the page opens (the account loads asynchronously), and an array captured before that
+  // would look finished and send the student straight back to the results.
+  const [picked, setPicked] = useState<Stage2Answer[] | null>(null)
 
   if (!current) return <Navigate to="/discover" replace />
+  const ids = current.top.map((rec) => rec.id)
+  const served = stage2QuestionsFor(ids)
+  const stored = current.s2?.answers
+  const answers = picked ?? (stored && stored.length === served.length ? stored : emptyStage2Answers(ids))
   const at = nextStage2Question(answers)
   if (at === -1) return <Navigate to="/results" replace /> // all twelve answered: the results page has the outcome
 
-  // Only the questions from the families the three span: two, four or six of them.
-  const served = stage2QuestionsFor(current.top.map((rec) => rec.id))
   const total = served.length
   const base = {
     answers: [...current.answers],
@@ -46,7 +49,7 @@ export default function Stage2Page() {
   const pick = (choice: number) => {
     const next = [...answers]
     next[at] = choice
-    setAnswers(next)
+    setPicked(next)
     const last = at === total - 1
     save({ ...base, s2: stage2State(current.top, next, last ? 'done' : 'in-progress') })
     if (last) navigate('/results')
